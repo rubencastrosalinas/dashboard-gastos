@@ -87,6 +87,19 @@
   .cyc .box .f{font-size:11.5px;color:var(--dim);margin-top:5px}
   .streak{display:flex;flex-wrap:wrap;gap:3px}
   .streak i{width:11px;height:11px;border-radius:2px;background:var(--panel2);display:block}
+  .mesbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .mesbar button{padding:6px 13px;font-size:12.5px}
+  .selbar{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    margin-top:14px;padding:13px 16px;border:1px solid var(--line);border-radius:4px;background:var(--panel2)}
+  .selbar.on{border-color:var(--brass);background:rgba(216,177,95,.09)}
+  .selbar .nums{display:flex;gap:26px;flex-wrap:wrap}
+  .selbar .n .k{font-size:11.5px;color:var(--mute);margin-bottom:3px}
+  .selbar .n .v{font-size:19px;letter-spacing:-.2px}
+  .selbar .hint{font-size:12.5px;color:var(--dim);line-height:1.5}
+  .selbar .acts{display:flex;gap:8px}
+  #daily svg{cursor:crosshair;user-select:none}
+  #daily .bar{transition:opacity .08s}
+  #daily .dim{opacity:.26}
 </style>
 <div class="wrap">
 <header>
@@ -102,10 +115,12 @@
 
 <section>
   <div class="shead">
-    <div><h2>Día a día</h2><div class="sub">Cada barra es un día. Hacia abajo lo enviado, hacia arriba lo recibido.</div></div>
+    <div><h2>Día a día</h2><div class="sub">Altura de la barra: el monto enviado ese día. Número sobre la barra: cuántas transferencias. Haga clic en un día para sumarlo, arrastre para marcar un tramo.</div></div>
     <div class="legend"><span><i class="dot" style="background:var(--out)"></i>enviado</span><span><i class="dot" style="background:var(--in)"></i>recibido</span></div>
   </div>
+  <div class="mesbar" id="mesbar"></div>
   <div class="panel"><div id="daily"></div></div>
+  <div class="selbar" id="selbar"></div>
   <div class="insight" id="ins-daily"></div>
 </section>
 
@@ -246,51 +261,119 @@ const kpis=[
 el('kpis').innerHTML=kpis.map(k=>`<div class="panel kpi"><div class="lab">${k[0]}</div>
   <div class="val ${k[2]}">${k[1]}</div><div class="foot">${k[3]}</div></div>`).join('');
 
-/* ---- día a día ---- */
-const dayMap={};
-R.forEach(r=>dayMap[r.f]=(dayMap[r.f]||0)+r.m);
+/* ---- día a día (interactivo) ---- */
+const dayMap={}, dayN={}, dayIn={}, dayOut={};
+R.forEach(r=>{ dayMap[r.f]=(dayMap[r.f]||0)+r.m;
+  if(r.m<0){ dayN[r.f]=(dayN[r.f]||0)+1; dayOut[r.f]=(dayOut[r.f]||0)-r.m; }
+  else { dayIn[r.f]=(dayIn[r.f]||0)+r.m; } });
 const days=[]; {
   let c=new Date(D0+'T12:00'), end=new Date(D1+'T12:00');
-  while(c<=end){ const k=c.toISOString().slice(0,10); days.push([k,dayMap[k]||0]); c.setDate(c.getDate()+1); }
+  while(c<=end){ const k=c.toISOString().slice(0,10); days.push([k,dayOut[k]||0]); c.setDate(c.getDate()+1); }
 }
+
 (function(){
-  const W=1200,H=300,P={l:62,r:12,t:16,b:40};
-  const vals=days.map(d=>d[1]);
-  const mx=Math.max(...vals.map(Math.abs));
-  const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Transferencias día a día'});
-  const mid=P.t+(H-P.t-P.b)*0.42, up=mid-P.t, dn=(H-P.b)-mid;
-  const bw=(W-P.l-P.r)/days.length;
-  // eje superior (recibido) y eje inferior (enviado), ambos a escala mx
-  [0.5,1].forEach(v=>{
-    const y=mid-up*v;
-    svg.appendChild(mk('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,stroke:'#2A3B47','stroke-width':.7}));
-    const t=mk('text',{x:P.l-8,y:y+3.5,'text-anchor':'end',class:'axis'});t.textContent=Fk(mx*v);svg.appendChild(t);});
-  [0.5,1].forEach(v=>{
-    const y=mid+dn*0.9*v;
-    svg.appendChild(mk('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,stroke:'#2A3B47','stroke-width':.7}));
-    const t=mk('text',{x:P.l-8,y:y+3.5,'text-anchor':'end',class:'axis'});t.textContent='-'+Fk(mx*v);svg.appendChild(t);});
-  svg.appendChild(mk('line',{x1:P.l,x2:W-P.r,y1:mid,y2:mid,stroke:'#2A3B47','stroke-width':1.4}));
-  days.forEach(([k,v],i)=>{
-    if(!v) return;
-    const x=P.l+i*bw;
-    const h=Math.abs(v)/mx*(v>0?up:dn*0.9);
-    const rect=mk('rect',{x:x+bw*0.12,width:Math.max(bw*0.76,1.2),
-      y:v>0?mid-h:mid, height:Math.max(h,1), fill:v>0?'#4FBFA8':'#E8785C', rx:1});
-    rect.appendChild(mk('title')).textContent=fdate(k)+': '+F(v);
-    svg.appendChild(rect);
-  });
-  let last='';
-  days.forEach(([k],i)=>{ const m=k.slice(0,7); if(m!==last){ last=m;
-    svg.appendChild(mk('line',{x1:P.l+i*bw,x2:P.l+i*bw,y1:P.t,y2:H-P.b,stroke:'#2A3B47','stroke-dasharray':'2 4'}));
-    const t=mk('text',{x:P.l+i*bw+5,y:H-P.b+18,class:'glab'});t.textContent=MES[+m.slice(5)-1];svg.appendChild(t);}});
-  el('daily').appendChild(svg);
-  const conEnv=days.filter(d=>d[1]<0).length;
+  const mesesD=[...new Set(days.map(d=>d[0].slice(0,7)))];
+  let mesSel='todos', sel=new Set(), drag=null;
+
+  el('mesbar').innerHTML=
+    `<button data-m="todos">Todo el período</button>`+
+    mesesD.map(m=>`<button data-m="${m}">${MESL[+m.slice(5)-1]}</button>`).join('')+
+    `<span class="hint" style="font-size:12px;color:var(--dim);margin-left:4px">o arrastre sobre el gráfico</span>`;
+
+  function visibles(){ return mesSel==='todos'?days:days.filter(d=>d[0].startsWith(mesSel)); }
+
+  function pintar(){
+    el('mesbar').querySelectorAll('button').forEach(b=>
+      b.setAttribute('aria-pressed',String(b.dataset.m===mesSel)));
+    const V=visibles();
+    const mx=Math.max(...V.map(d=>d[1]),1);
+    const W=1200,H=320,P={l:64,r:14,t:30,b:52};
+    const base=H-P.b, hmax=base-P.t, bw=(W-P.l-P.r)/V.length;
+    const host=el('daily'); host.innerHTML='';
+    const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Transferencias por día'});
+
+    for(let i=0;i<=4;i++){ const v=mx*i/4, y=base-hmax*i/4;
+      svg.appendChild(mk('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,stroke:'#2A3B47','stroke-width':i?0.7:1.3}));
+      const t=mk('text',{x:P.l-9,y:y+3.5,'text-anchor':'end',class:'axis'});
+      t.textContent=Fk(v); svg.appendChild(t); }
+
+    V.forEach(([k,v],i)=>{
+      const x=P.l+i*bw, env=v, rec=dayIn[k]||0;
+      const hit=mk('rect',{x,y:P.t-14,width:bw,height:base-P.t+14,fill:'transparent',class:'hit'});
+      hit.dataset.k=k; svg.appendChild(hit);
+      if(env){
+        const h=env/mx*hmax;
+        const r=mk('rect',{x:x+bw*.16,y:base-h,width:Math.max(bw*.68,1.5),height:Math.max(h,1.5),
+          fill:'var(--out)',rx:1.5,class:'bar'+(sel.size&&!sel.has(k)?' dim':'')});
+        r.dataset.k=k; svg.appendChild(r);
+        if(bw>13){ const n=mk('text',{x:x+bw/2,y:base-h-7,'text-anchor':'middle',class:'axis',
+            fill:sel.has(k)?'#D8B15F':'#8DA1AF'});
+          n.textContent=dayN[k]; svg.appendChild(n); }
+      }
+      if(rec){ const c=mk('circle',{cx:x+bw/2,cy:P.t-8,r:4,fill:'var(--in)'});
+        c.appendChild(mk('title')).textContent=fdate(k)+': recibido '+F(rec); svg.appendChild(c); }
+      if(sel.has(k)) svg.appendChild(mk('rect',{x,y:P.t-14,width:bw,height:base-P.t+14,
+        fill:'rgba(216,177,95,.13)',stroke:'#D8B15F','stroke-width':.8}));
+      hit.appendChild(mk('title')).textContent=
+        fdate(k)+(env?`: ${F(-env)} en ${dayN[k]} transferencia${dayN[k]>1?'s':''}`:': sin envíos');
+      const paso=V.length>45?7:(V.length>16?2:1);
+      if(i%paso===0){ const t=mk('text',{x:x+bw/2,y:base+17,'text-anchor':'middle',class:'axis'});
+        t.textContent=mesSel==='todos'?fdate(k):k.slice(8); svg.appendChild(t); }
+    });
+    if(mesSel==='todos'){ let last='';
+      V.forEach(([k],i)=>{ const m=k.slice(0,7); if(m!==last){ last=m;
+        const t=mk('text',{x:P.l+i*bw+4,y:base+36,class:'glab'});
+        t.textContent=MESL[+m.slice(5)-1]; svg.appendChild(t); }}); }
+    host.appendChild(svg);
+
+    const idx=k=>V.findIndex(d=>d[0]===k);
+    function marcar(a,b){ const [i,j]=[Math.min(a,b),Math.max(a,b)];
+      sel=new Set(V.slice(i,j+1).map(d=>d[0])); }
+    svg.querySelectorAll('.hit').forEach(h=>{
+      h.addEventListener('pointerdown',e=>{ drag=idx(h.dataset.k);
+        sel=new Set([h.dataset.k]); pintar(); e.preventDefault(); });
+      h.addEventListener('pointerenter',()=>{ if(drag!==null){ marcar(drag,idx(h.dataset.k)); pintar(); }});
+      h.addEventListener('click',e=>{ if(e.detail===0) return; });
+    });
+    window.addEventListener('pointerup',()=>{ drag=null; },{once:true});
+    resumen(V);
+  }
+
+  function resumen(V){
+    const box=el('selbar');
+    const act=sel.size?V.filter(d=>sel.has(d[0])):V;
+    const keys=act.map(d=>d[0]);
+    const env=keys.reduce((a,k)=>a+(dayOut[k]||0),0);
+    const n=keys.reduce((a,k)=>a+(dayN[k]||0),0);
+    const conEnv=keys.filter(k=>dayN[k]).length;
+    const titulo=sel.size
+      ? `${sel.size} día${sel.size>1?'s':''} marcado${sel.size>1?'s':''}`
+      : (mesSel==='todos'?'Todo el período':MESL[+mesSel.slice(5)-1]+' completo');
+    box.className='selbar'+(sel.size?' on':'');
+    box.innerHTML=`<div class="nums">
+        <div class="n"><div class="k">${titulo}</div><div class="v brass">${F(env)}</div></div>
+        <div class="n"><div class="k">Transferencias</div><div class="v">${n}</div></div>
+        <div class="n"><div class="k">Días con envío</div><div class="v">${conEnv} de ${keys.length}</div></div>
+        <div class="n"><div class="k">Promedio por día con envío</div><div class="v">${conEnv?F(env/conEnv):'—'}</div></div>
+      </div>
+      <div class="acts">${sel.size?'<button id="limpiar">Quitar marca</button>':
+        '<span class="hint">Haga clic en un día o arrastre<br>sobre el gráfico para sumar un tramo</span>'}</div>`;
+    const lb=box.querySelector('#limpiar');
+    if(lb) lb.onclick=()=>{ sel=new Set(); pintar(); };
+  }
+
+  el('mesbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    mesSel=b.dataset.m; sel=new Set(); pintar(); });
+  mesSel=mesesD[mesesD.length-1];
+  pintar();
+
+  const conEnvT=days.filter(d=>d[1]>0).length;
   const desde=days.findIndex(d=>d[0]===first30);
   const tramo=days.slice(desde);
-  const cob=Math.round(tramo.filter(d=>d[1]<0).length/tramo.length*100);
+  const cob=Math.round(tramo.filter(d=>d[1]>0).length/tramo.length*100);
   el('ins-daily').innerHTML=`Hasta el ${fdate(first30)} las transferencias son esporádicas y de monto alto: cuatro envíos que suman <b>${F(R.filter(r=>r.m<0&&r.f<first30).reduce((a,b)=>a-b.m,0))}</b>.
    Desde esa fecha el patrón cambia por completo a <b>$30.000 casi diarios</b>: hubo envío en <b>${cob}%</b> de los días del tramo.
-   En total la cuenta registra envíos en ${conEnv} días distintos.`;
+   En total la cuenta registra envíos en ${conEnvT} días distintos.`;
 })();
 
 /* ---- calendario ---- */
