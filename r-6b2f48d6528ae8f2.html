@@ -106,7 +106,7 @@
   <div>
     <div class="sub" style="margin-bottom:6px">Cuenta corriente BCI N° 36832537 · Rubén Alejandro Castro Salinas</div>
     <h1>Transferencias con Ruth Elizabeth</h1>
-    <div class="sub">4 de mayo al 30 de noviembre de 2026 · <span id="nmov"></span> movimientos · día a día, por mes calendario y por ciclo del 10 al 9</div>
+    <div class="sub">4 de mayo al 30 de noviembre de 2026 · <span id="nmov"></span> movimientos · día a día, por mes calendario y por ciclo con el día de corte que usted elija</div>
   </div>
   <div class="cuadra" id="cuadra"></div>
 </header>
@@ -135,13 +135,14 @@
     <div class="panel" id="mestbl"></div>
   </div>
   <div>
-    <div class="shead"><div><h2>Por ciclo del 10 al 9</h2><div class="sub">Cada ciclo parte el día 10 y cierra el 9 del mes siguiente.</div></div></div>
+    <div class="shead"><div><h2>Por ciclo</h2><div class="sub" id="cicsub"></div></div>
+      <div class="mesbar" style="margin:0" id="cortebar"></div></div>
     <div class="panel" id="cictbl"></div>
   </div>
 </section>
 
 <section>
-  <div class="shead"><div><h2>Comparación de los dos cortes</h2><div class="sub">Lo enviado a Ruth, medido por mes calendario y por el ciclo que parte el 10 de ese mismo mes.</div></div></div>
+  <div class="shead"><div><h2>Comparación de los dos cortes</h2><div class="sub">Lo enviado a Ruth, medido por mes calendario y por el ciclo que parte en ese mismo mes.</div></div></div>
   <div class="panel"><div id="cmp"></div></div>
   <div class="insight" id="ins-cmp"></div>
 </section>
@@ -238,11 +239,14 @@ const D0 = R[0].f, D1 = R[R.length-1].f;
 el('nmov').textContent = R.length;
 el('cuadra').innerHTML = 'Enviado '+F(-envTot)+' en '+envN+' transferencias<br>recibido '+F(recTot)+' en '+(R.length-envN);
 
-/* ---- ciclos 10→9 ---- */
+/* ---- ciclos con día de corte configurable ---- */
+let CORTE = 11;                       // el ciclo arranca este día y cierra el anterior del mes siguiente
 function cicloKey(f){ let [y,m,d]=f.split('-').map(Number);
-  if(d<10){ m--; if(m===0){m=12;y--;} } return y+'-'+String(m).padStart(2,'0'); }
+  if(d<CORTE){ m--; if(m===0){m=12;y--;} } return y+'-'+String(m).padStart(2,'0'); }
+function cicloFin(){ return CORTE===1?'último':String(CORTE-1); }
 function cicloLabel(k){ const [y,m]=k.split('-').map(Number);
-  const n=m===12?1:m+1; return '10 '+MES[m-1]+' → 9 '+MES[n-1]; }
+  const n=m===12?1:m+1;
+  return CORTE===1 ? MESL[m-1] : CORTE+' '+MES[m-1]+' → '+cicloFin()+' '+MES[n-1]; }
 
 /* ---- KPIs ---- */
 const d30 = R.filter(r=>r.m===-30000);
@@ -256,7 +260,7 @@ const kpis=[
  ['Saldo neto del vínculo',F(recTot-envTot),(recTot-envTot)>=0?'pos':'neg','recibido menos enviado'],
  ['Transferencias de $30.000',d30.length,'brass','desde el '+fdate(first30)+', en '+new Set(d30.map(r=>r.f)).size+' días distintos'],
  ['Promedio enviado por día',F(envTot/((new Date(D1)-new Date(D0))/864e5+1)),'','sobre los '+(Math.round((new Date(D1)-new Date(D0))/864e5)+1)+' días del período'],
- ['Ciclo del 10 al 9 en curso',F(envAct),'',cicloLabel(cicAct)+' · al '+fdate(D1)],
+ ['Ciclo en curso',F(envAct),'',cicloLabel(cicAct)+' · al '+fdate(D1)],
 ];
 el('kpis').innerHTML=kpis.map(k=>`<div class="panel kpi"><div class="lab">${k[0]}</div>
   <div class="val ${k[2]}">${k[1]}</div><div class="foot">${k[3]}</div></div>`).join('');
@@ -409,7 +413,7 @@ function agg(keyFn,labelFn){
   return Object.values(g).sort((a,b)=>a.k<b.k?-1:1);
 }
 const porMes=agg(f=>f.slice(0,7), k=>MESL[+k.slice(5)-1]+' '+k.slice(0,4));
-const porCic=agg(cicloKey, cicloLabel);
+let porCic=agg(cicloKey, cicloLabel);
 
 function tabla(host,rows,extra){
   buildTable(el(host),[
@@ -422,67 +426,92 @@ function tabla(host,rows,extra){
     foot:v=>`${v.length} períodos · enviado <span class="neg">${F(v.reduce((a,b)=>a+b.env,0))}</span> en ${v.reduce((a,b)=>a+b.n,0)} transferencias`});
 }
 tabla('mestbl',porMes,'Mes');
-tabla('cictbl',porCic,'Ciclo');
 
-/* ---- comparación ---- */
-(function(){
-  const W=1180,H=300,P={l:62,r:12,t:18,b:58};
-  const mx=Math.max(...porMes.map(d=>d.env),...porCic.map(d=>d.env));
-  const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`});
-  const base=H-P.b, hmax=base-P.t;
-  const keys=porMes.map(d=>d.k);            // alineados por mes de inicio
-  const cicBy=Object.fromEntries(porCic.map(d=>[d.k,d]));
-  const serieMes=keys.map(k=>porMes.find(d=>d.k===k));
-  const serieCic=keys.map(k=>cicBy[k]||{k,lab:cicloLabel(k),env:0,n:0});
-  const gw=(W-P.l-P.r)/keys.length;
-  for(let i=0;i<=4;i++){const v=mx*i/4,y=base-hmax*i/4;
-    svg.appendChild(mk('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,stroke:'#2A3B47','stroke-width':.7}));
-    const t=mk('text',{x:P.l-8,y:y+3.5,'text-anchor':'end',class:'axis'});t.textContent=Fk(v);svg.appendChild(t);}
-  function draw(arr,off,color){
-    arr.forEach((d,i)=>{ const x=P.l+i*gw+gw*off, w=gw*0.34, h=d.env/mx*hmax;
-      if(!d.env) return;
-      const r=mk('rect',{x,y:base-h,width:w,height:Math.max(h,1),fill:color,rx:1.5});
-      r.appendChild(mk('title')).textContent=d.lab+': '+F(d.env);
-      svg.appendChild(r);
-      const t=mk('text',{x:x+w/2,y:base+16,'text-anchor':'middle',class:'axis'});
-      t.textContent=d.env?Fk(d.env):'';svg.appendChild(t); }); }
-  draw(serieMes,0.10,'#5AA7D6');
-  draw(serieCic,0.52,'#D8B15F');
-  keys.forEach((k,i)=>{ const t=mk('text',{x:P.l+i*gw+gw/2,y:base+36,'text-anchor':'middle',class:'glab'});
-    t.textContent=MESL[+k.slice(5)-1];svg.appendChild(t); });
-  el('cmp').appendChild(svg);
-  el('cmp').insertAdjacentHTML('beforeend',
-   '<div class="legend" style="margin-top:12px"><span><i class="dot" style="background:#5AA7D6"></i>mes calendario (día 1 al último)</span><span><i class="dot" style="background:#D8B15F"></i>ciclo que parte el 10 de ese mes y cierra el 9 del siguiente</span></div>');
-  const cerr=porCic.filter(c=>c.k<cicAct&&c.env>0);
-  const prom=cerr.length?cerr.reduce((a,b)=>a+b.env,0)/cerr.length:0;
-  const ult=cerr[cerr.length-1];
-  el('ins-cmp').innerHTML=`Medido por ciclo del 10 al 9, los ${cerr.length} ciclos cerrados con envíos promedian <b>${F(prom)}</b> enviados.
-   El último cerrado (${ult.lab}) fue de <b>${F(ult.env)}</b> en ${ult.n} transferencias.
-   El corte importa: por mes calendario el peak es ${MESL[+porMes.reduce((a,b)=>b.env>a.env?b:a).k.slice(5)-1]}, y por ciclo del 10 al 9 el peak cae en ${porCic.reduce((a,b)=>b.env>a.env?b:a).lab}.`;
-})();
+/* ---- todo lo que depende del día de corte ---- */
+function rehacerCiclos(){
+  porCic = agg(cicloKey, cicloLabel);
+  const cicAct2 = cicloKey(D1);
 
-/* ---- ciclo en curso ---- */
-(function(){
-  const act=porCic.find(c=>c.k===cicAct);
-  const desde=cicloKey(first30);
-  const cerr=porCic.filter(c=>c.k<cicAct&&c.k>=desde);
-  const prom=cerr.reduce((a,b)=>a+b.env,0)/cerr.length;
-  const [y,m]=cicAct.split('-').map(Number);
-  const ini=new Date(Date.UTC(y,m-1,10)), fin=new Date(Date.UTC(m===12?y+1:y,m===12?0:m,9));
-  const hoy=new Date(D1+'T12:00');
-  const total=Math.round((fin-ini)/864e5)+1;
-  const trans=Math.min(Math.round((hoy-ini)/864e5)+1,total);
-  const cerrado=trans>=total;
-  const proy=cerrado?act.env:act.env/trans*total;
-  const box=(t,v,f,c)=>`<div class="box"><div class="t">${t}</div><div class="v ${c||''}">${v}</div><div class="f">${f}</div></div>`;
-  el('actual').innerHTML=
-    box('Ciclo',act.lab,cerrado?`ciclo completo · ${total} días`:`día ${trans} de ${total}`)+
-    box(cerrado?'Enviado en el ciclo':'Enviado hasta ahora',F(act.env),`${act.n} transferencias`,'neg')+
-    box('Ritmo diario',F(act.env/trans),'promedio del ciclo')+
-    box(cerrado?'Total del ciclo':'Proyección al cierre',F(proy),cerrado?'ya cerrado':'si sigue este ritmo')+
-    box('Promedio de ciclos cerrados',F(prom),`${cerr.length} ciclos desde que parte el ritmo diario`)+
-    box(cerrado?'Diferencia con el promedio':'Diferencia proyectada',(proy>prom?'+':'')+F(proy-prom),proy>prom?'por sobre el promedio':'por debajo del promedio',proy>prom?'neg':'pos');
-})();
+  el('cicsub').textContent = CORTE===1
+    ? 'Cada ciclo es el mes calendario completo.'
+    : `Cada ciclo parte el día ${CORTE} y cierra el ${cicloFin()} del mes siguiente.`;
+  el('cortebar').innerHTML = '<span class="hint" style="font-size:12px;color:var(--dim);margin-right:4px">parte el día</span>'+
+    [1,5,10,11,15,20,25].map(n=>`<button data-c="${n}" aria-pressed="${n===CORTE}">${n}</button>`).join('');
+  el('cortebar').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    CORTE=+b.dataset.c; rehacerCiclos(); });
+
+  tabla('cictbl',porCic,'Ciclo');
+
+  /* ---- comparación ---- */
+  (function(){
+    const W=1180,H=300,P={l:62,r:12,t:18,b:58};
+    const mx=Math.max(...porMes.map(d=>d.env),...porCic.map(d=>d.env),1);
+    const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`});
+    const base=H-P.b, hmax=base-P.t;
+    const keys=porMes.map(d=>d.k);
+    const cicBy=Object.fromEntries(porCic.map(d=>[d.k,d]));
+    const serieMes=keys.map(k=>porMes.find(d=>d.k===k));
+    const serieCic=keys.map(k=>cicBy[k]||{k,lab:cicloLabel(k),env:0,n:0});
+    const gw=(W-P.l-P.r)/keys.length;
+    for(let i=0;i<=4;i++){const v=mx*i/4,y=base-hmax*i/4;
+      svg.appendChild(mk('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,stroke:'#2A3B47','stroke-width':.7}));
+      const t=mk('text',{x:P.l-8,y:y+3.5,'text-anchor':'end',class:'axis'});t.textContent=Fk(v);svg.appendChild(t);}
+    function draw(arr,off,color){
+      arr.forEach((d,i)=>{ const x=P.l+i*gw+gw*off, w=gw*0.34, h=d.env/mx*hmax;
+        if(!d.env) return;
+        const r=mk('rect',{x,y:base-h,width:w,height:Math.max(h,1),fill:color,rx:1.5});
+        r.appendChild(mk('title')).textContent=d.lab+': '+F(d.env);
+        svg.appendChild(r);
+        const t=mk('text',{x:x+w/2,y:base+16,'text-anchor':'middle',class:'axis'});
+        t.textContent=Fk(d.env);svg.appendChild(t); }); }
+    draw(serieMes,0.10,'#5AA7D6');
+    draw(serieCic,0.52,'#D8B15F');
+    keys.forEach((k,i)=>{ const t=mk('text',{x:P.l+i*gw+gw/2,y:base+36,'text-anchor':'middle',class:'glab'});
+      t.textContent=MESL[+k.slice(5)-1];svg.appendChild(t); });
+    const host=el('cmp'); host.innerHTML=''; host.appendChild(svg);
+    host.insertAdjacentHTML('beforeend',
+     `<div class="legend" style="margin-top:12px"><span><i class="dot" style="background:#5AA7D6"></i>mes calendario (día 1 al último)</span><span><i class="dot" style="background:#D8B15F"></i>${CORTE===1?'ciclo (igual al mes)':'ciclo que parte el '+CORTE+' de ese mes'}</span></div>`);
+    const cerr=porCic.filter(c=>c.k<cicAct2&&c.env>0);
+    const prom=cerr.length?cerr.reduce((a,b)=>a+b.env,0)/cerr.length:0;
+    const ult=cerr[cerr.length-1];
+    el('ins-cmp').innerHTML=cerr.length
+      ? `Medido con el corte en el día ${CORTE}, los ${cerr.length} ciclos cerrados con envíos promedian <b>${F(prom)}</b>.
+         El último cerrado (${ult.lab}) fue de <b>${F(ult.env)}</b> en ${ult.n} transferencias.`
+      : 'Aún no hay ciclos cerrados con este corte.';
+  })();
+
+  /* ---- ciclo en curso ---- */
+  (function(){
+    const act=porCic.find(c=>c.k===cicAct2)||{lab:cicloLabel(cicAct2),env:0,n:0};
+    const desde=cicloKey(first30);
+    const cerr=porCic.filter(c=>c.k<cicAct2&&c.k>=desde);
+    const prom=cerr.length?cerr.reduce((a,b)=>a+b.env,0)/cerr.length:0;
+    const [y,m]=cicAct2.split('-').map(Number);
+    const ini=new Date(Date.UTC(y,m-1,CORTE));
+    const fin=new Date(Date.UTC(m===12?y+1:y,m===12?0:m,CORTE)); fin.setUTCDate(fin.getUTCDate()-1);
+    const hoy=new Date(D1+'T12:00');
+    const total=Math.round((fin-ini)/864e5)+1;
+    const trans=Math.min(Math.round((hoy-ini)/864e5)+1,total);
+    const cerrado=trans>=total;
+    const proy=cerrado?act.env:act.env/trans*total;
+    const box=(t,v,f,c)=>`<div class="box"><div class="t">${t}</div><div class="v ${c||''}">${v}</div><div class="f">${f}</div></div>`;
+    el('actual').innerHTML=
+      box('Ciclo',act.lab,cerrado?`ciclo completo · ${total} días`:`día ${trans} de ${total}`)+
+      box(cerrado?'Enviado en el ciclo':'Enviado hasta ahora',F(act.env),`${act.n} transferencias`,'neg')+
+      box('Ritmo diario',F(act.env/trans),'promedio del ciclo')+
+      box(cerrado?'Total del ciclo':'Proyección al cierre',F(proy),cerrado?'ya cerrado':'si sigue este ritmo')+
+      box('Promedio de ciclos cerrados',F(prom),`${cerr.length} ciclos desde que parte el ritmo diario`)+
+      box(cerrado?'Diferencia con el promedio':'Diferencia proyectada',(proy>prom?'+':'')+F(proy-prom),
+          proy>prom?'por sobre el promedio':'por debajo del promedio',proy>prom?'neg':'pos');
+  })();
+
+  /* KPI del ciclo en curso */
+  const kv=document.querySelector('#kpis .kpi:last-child');
+  if(kv){ const e=R.filter(r=>r.m<0&&cicloKey(r.f)===cicAct2).reduce((a,b)=>a-b.m,0);
+    kv.querySelector('.val').textContent=F(e);
+    kv.querySelector('.foot').textContent=cicloLabel(cicAct2)+' · al '+fdate(D1); }
+}
+rehacerCiclos();
 
 /* ---- tabla ---- */
 (function(){
