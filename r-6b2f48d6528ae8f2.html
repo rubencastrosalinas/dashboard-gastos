@@ -148,7 +148,8 @@
 </section>
 
 <section>
-  <div class="shead"><div><h2>Ciclo del 10 al 9</h2><div class="sub">Cómo se compara con los ciclos anteriores del mismo corte.</div></div></div>
+  <div class="shead"><div><h2>Un ciclo en detalle</h2><div class="sub" id="cicdetsub"></div></div></div>
+  <div class="mesbar" id="cicnav"></div>
   <div class="grid cyc" id="actual"></div>
 </section>
 
@@ -428,6 +429,7 @@ function tabla(host,rows,extra){
 tabla('mestbl',porMes,'Mes');
 
 /* ---- todo lo que depende del día de corte ---- */
+let verCiclo=null;
 function rehacerCiclos(){
   porCic = agg(cicloKey, cicloLabel);
   const cicAct2 = cicloKey(D1);
@@ -438,7 +440,7 @@ function rehacerCiclos(){
   el('cortebar').innerHTML = '<span class="hint" style="font-size:12px;color:var(--dim);margin-right:4px">parte el día</span>'+
     [1,5,10,11,15,20,25].map(n=>`<button data-c="${n}" aria-pressed="${n===CORTE}">${n}</button>`).join('');
   el('cortebar').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    CORTE=+b.dataset.c; rehacerCiclos(); });
+    CORTE=+b.dataset.c; verCiclo=null; rehacerCiclos(); });
 
   tabla('cictbl',porCic,'Ciclo');
 
@@ -480,29 +482,42 @@ function rehacerCiclos(){
       : 'Aún no hay ciclos cerrados con este corte.';
   })();
 
-  /* ---- ciclo en curso ---- */
+  /* ---- un ciclo en detalle, navegable ---- */
   (function(){
-    const act=porCic.find(c=>c.k===cicAct2)||{lab:cicloLabel(cicAct2),env:0,n:0};
+    const lista=porCic.filter(c=>c.env>0||c.k===cicAct2);
+    if(!verCiclo || !lista.some(c=>c.k===verCiclo)) verCiclo=cicAct2;
+    el('cicdetsub').textContent=`Elija el ciclo que quiere mirar. Se compara con los demás ciclos del mismo corte.`;
+    el('cicnav').innerHTML=lista.map(c=>
+      `<button data-k="${c.k}" aria-pressed="${c.k===verCiclo}">${c.lab}${c.k===cicAct2?' · en curso':''}</button>`).join('');
+    el('cicnav').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{
+      verCiclo=bt.dataset.k; rehacerCiclos(); });
+
+    const act=porCic.find(c=>c.k===verCiclo)||{lab:cicloLabel(verCiclo),env:0,n:0,n30:0,rec:0};
     const desde=cicloKey(first30);
-    const cerr=porCic.filter(c=>c.k<cicAct2&&c.k>=desde);
-    const prom=cerr.length?cerr.reduce((a,b)=>a+b.env,0)/cerr.length:0;
-    const [y,m]=cicAct2.split('-').map(Number);
+    const pares=porCic.filter(c=>c.k>=desde&&c.k!==verCiclo&&c.env>0&&c.k<cicAct2);
+    const prom=pares.length?pares.reduce((x,y)=>x+y.env,0)/pares.length:0;
+    const [y,m]=verCiclo.split('-').map(Number);
     const ini=new Date(Date.UTC(y,m-1,CORTE));
     const fin=new Date(Date.UTC(m===12?y+1:y,m===12?0:m,CORTE)); fin.setUTCDate(fin.getUTCDate()-1);
     const hoy=new Date(D1+'T12:00');
     const total=Math.round((fin-ini)/864e5)+1;
-    const trans=Math.min(Math.round((hoy-ini)/864e5)+1,total);
-    const cerrado=trans>=total;
+    const trans=Math.min(Math.max(Math.round((hoy-ini)/864e5)+1,1),total);
+    const cerrado=hoy>=fin;
     const proy=cerrado?act.env:act.env/trans*total;
+    const dias=new Set(R.filter(r=>r.m<0&&cicloKey(r.f)===verCiclo).map(r=>r.f)).size;
     const box=(t,v,f,c)=>`<div class="box"><div class="t">${t}</div><div class="v ${c||''}">${v}</div><div class="f">${f}</div></div>`;
     el('actual').innerHTML=
-      box('Ciclo',act.lab,cerrado?`ciclo completo · ${total} días`:`día ${trans} de ${total}`)+
-      box(cerrado?'Enviado en el ciclo':'Enviado hasta ahora',F(act.env),`${act.n} transferencias`,'neg')+
-      box('Ritmo diario',F(act.env/trans),'promedio del ciclo')+
-      box(cerrado?'Total del ciclo':'Proyección al cierre',F(proy),cerrado?'ya cerrado':'si sigue este ritmo')+
-      box('Promedio de ciclos cerrados',F(prom),`${cerr.length} ciclos desde que parte el ritmo diario`)+
-      box(cerrado?'Diferencia con el promedio':'Diferencia proyectada',(proy>prom?'+':'')+F(proy-prom),
-          proy>prom?'por sobre el promedio':'por debajo del promedio',proy>prom?'neg':'pos');
+      box('Ciclo',act.lab,cerrado?`cerrado · ${total} días`:`en curso · día ${trans} de ${total}`)+
+      box(cerrado?'Enviado en el ciclo':'Enviado hasta ahora',F(act.env),
+          `${act.n} transferencias en ${dias} días`,'neg')+
+      box('Ritmo diario',F(act.env/trans),cerrado?'sobre los '+total+' días':'sobre los '+trans+' días corridos')+
+      (cerrado ? box('Transferencias de $30.000',act.n30||'—','del total del ciclo')
+               : box('Proyección al cierre',F(proy),'si sigue este ritmo'))+
+      box('Promedio de los otros ciclos',prom?F(prom):'—',
+          `${pares.length} ciclos cerrados del ritmo diario`)+
+      box('Diferencia',prom?((proy>prom?'+':'')+F(proy-prom)):'—',
+          prom?(cerrado?'contra el promedio':'proyectada contra el promedio'):'sin comparación',
+          prom?(proy>prom?'neg':'pos'):'');
   })();
 
   /* KPI del ciclo en curso */
