@@ -510,7 +510,7 @@ const CATS = [
   { key:'cuotas', label:'Cuotas / Reestructuración', icon:'💳', dic: 1829815, ene: 2327671, feb: 2328507, mar: 2328508, abr: 2327671, mayo: 2327675, junio: 1747264, julio: 1747270, ago:  991956, sep:  991956, oct:   995076, nov:        0, grupo:'emp' },
   { key:'publicidad', label:'Publicidad Digital', icon:'📣', dic: 2100000, ene: 1900000, feb: 1900000, mar: 1665379, abr: 1174565, mayo: 1842189, junio: 3106193, julio: 4314613, ago: 2791948, sep: 1998481, oct:  4506790, nov:   710567, grupo:'emp' },
   { key:'courier', label:'Courier / Envíos', icon:'🚚', dic:  351096, ene:  350000, feb:  300000, mar:  350000, abr:  156400, mayo:  361347, junio:  178173, julio:  352200, ago:  277880, sep:  145960, oct:   471499, nov:    20961, grupo:'emp' },
-  { key:'retail', label:'Retail / Tiendas', icon:'🛍️', dic:  439970, ene:  100000, feb:   80000, mar:  231172, abr:  102910, mayo:  685053, junio:  191660, julio:   78459, ago:     616, sep:   16000, oct:   802785, nov:        0, grupo:'pers' },
+  { key:'retail', label:'Retail / Tiendas', icon:'🛍️', dic:  439970, ene:  100000, feb:   80000, mar:  231172, abr:  102910, mayo:  685053, junio:  191660, julio:   78459, ago:     616, sep:   16000, oct:    76953, nov:        0, grupo:'pers' },
   { key:'gobimpuestos', label:'Gobierno / Impuestos', icon:'🏛️', dic: 1667933, ene:   66642, feb:       0, mar:       0, abr:       0, mayo: 1788066, junio:  179815, julio:  578266, ago:   32769, sep:  248254, oct:    73480, nov:        0, grupo:'emp' },
   { key:'compras_empresa', label:'Compras Empresa', icon:'🏢', dic:  566666, ene:  566666, feb:  566666, mar: 1102751, abr:  566666, mayo: 1590570, junio:  668065, julio:  914459, ago: 1050114, sep:  718377, oct:   871291, nov:        0, grupo:'emp' },
   { key:'prov_local', label:'Proveedor Local', icon:'🏪', dic:   39448, ene:       0, feb:       0, mar:   84000, abr:  143525, mayo:       0, junio:       0, julio:       0, ago:  275454, sep:       0, oct:   219189, nov:        0, grupo:'emp' },
@@ -528,7 +528,7 @@ const CATS = [
   { key:'mascotas', label:'Mascotas', icon:'🐾', dic:   52480, ene:   65980, feb:       0, mar:   95000, abr:   32990, mayo:       0, junio:  134817, julio:  293490, ago:       0, sep:   62990, oct:        0, nov:        0, grupo:'casa' },
   { key:'tiendas_hogar', label:'Tiendas Hogar', icon:'🏡', dic:   62590, ene:  204990, feb:       0, mar:       0, abr:       0, mayo:  231000, junio:       0, julio:   49609, ago:   58126, sep:   54227, oct:        0, nov:        0, grupo:'casa' },
   { key:'salud', label:'Salud / Farmacia', icon:'💊', dic:   21988, ene:  210465, feb:       0, mar:  101397, abr:   91576, mayo:  156463, junio:  390561, julio:  289577, ago:  190952, sep:  151745, oct:   881453, nov:        0, grupo:'casa' },
-  { key:'servicios', label:'Servicios Básicos', icon:'💧', dic:   99990, ene:  113990, feb:   65600, mar:   33010, abr:       0, mayo:   45579, junio:  477822, julio:   13150, ago:  540272, sep:  134663, oct:     8420, nov:        0, grupo:'casa' },
+  { key:'servicios', label:'Servicios Básicos', icon:'💧', dic:   99990, ene:  113990, feb:   65600, mar:   33010, abr:       0, mayo:   45579, junio:  477822, julio:   13150, ago:  540272, sep:  134663, oct:   734252, nov:        0, grupo:'casa' },
   { key:'inet', label:'Inet', icon:'🛜', dic:   33390, ene:   33390, feb:   33390, mar:   33390, abr:   87789, mayo:   62889, junio:   64889, julio:   64889, ago:   64889, sep:   64889, oct:    49989, nov:    14900, grupo:'casa' },
   { key:'gas', label:'Gas', icon:'🔥', dic:       0, ene:       0, feb:       0, mar:       0, abr:       0, mayo:       0, junio:  199415, julio:       0, ago:       0, sep:       0, oct:   199871, nov:        0, grupo:'casa' },
   { key:'otros', label:'Otros / Servicios', icon:'🔧', dic:   38274, ene:  223444, feb:       0, mar:       0, abr:   22010, mayo:  100000, junio:   85304, julio:   60378, ago:   57740, sep:  105140, oct:   229989, nov:    65500, grupo:'pers' },
@@ -2419,13 +2419,11 @@ const TX = {
       {desc:'Ficcus easton outlet', fecha:'07/10', monto:14183},
       {desc:'Redgloba*paris', fecha:'17/10', monto:4000},
       {desc:'Redgloba*paris', fecha:'30/10', monto:4000},
-      {desc:'Plaza egana', fecha:'30/10', monto:306414},
     ],
     oct:[
       {desc:'RedGloba*PARIS', fecha:'08/09', monto:4000},
       {desc:'RedGloba*PARIS', fecha:'11/09', monto:4000},
       {desc:'RedGloba*PARIS', fecha:'22/09', monto:4000},
-      {desc:'Plaza Egana', fecha:'01/10', monto:419418},
     ],
     ene:[
       {desc:'Falabella.com',        fecha:'10/12',monto:199990},{desc:'Ripley',              fecha:'18/12',monto:149990},
@@ -2620,11 +2618,13 @@ const TX = {
   servicios:{
     nov:[
       {desc:'Coop Agua Potable', fecha:'30/10', monto:8420},
+          {desc:'Luz (Plaza Egaña)', fecha:'30/10', monto:306414},
     ],
     oct:[
       {desc:'Coop Agua Potable', fecha:'21/09', monto:9580},
       {desc:'Enel (Luz)', fecha:'26/09', monto:116663},
       {desc:'Coop Agua Potable', fecha:'30/09', monto:8420},
+          {desc:'Luz (Plaza Egaña)', fecha:'01/10', monto:419418},
     ],
     sept:[
       {desc:'Luz (Estado)', fecha:'06/08', monto:532452},
