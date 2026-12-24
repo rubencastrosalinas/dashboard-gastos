@@ -271,7 +271,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
   <div class="lh">
     <h1>💳 Gastos CMR Falabella</h1>
     <p>Finanzas personales · Tarjeta de crédito</p>
-    <span class="per">📅 Dic 2025–Nov 2026</span>
+    <span class="per">📅 Dic 2025–Dic 2026</span>
   </div>
   <div class="mmtabs">
     <button class="mmtab"        onclick="setLM('dic',this)">Dic 2025</button>
@@ -286,6 +286,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
     <button class="mmtab"        onclick="setLM('sep',this)">Sep 2026</button>
     <button class="mmtab"        onclick="setLM('oct',this)">Oct 2026</button>
     <button class="mmtab"        onclick="setLM('nov',this)">Nov 2026</button>
+    <button class="mmtab"        onclick="setLM('dic26',this)">Dic 2026</button>
     <button class="mmtab"        onclick="setLM('ambos',this)">Todo</button>
   </div>
   <div class="strip">
@@ -368,6 +369,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
     <button class="dtab" id="dt-sep" onclick="setDM('sep')">Sep 2026</button>
     <button class="dtab" id="dt-oct" onclick="setDM('oct')">Oct 2026</button>
     <button class="dtab" id="dt-nov" onclick="setDM('nov')">Nov 2026</button>
+    <button class="dtab" id="dt-dic26" onclick="setDM('dic26')">Dic 2026</button>
     <button class="dtab active" id="dt-ambos" onclick="setDM('ambos')">Todo</button>
   </div>
   <div class="db">
@@ -430,6 +432,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
       <button class="mv-mtab" id="mv-t-sep" onclick="setMVMonth('sep')">Sep</button>
       <button class="mv-mtab" id="mv-t-oct" onclick="setMVMonth('oct')">Oct</button>
       <button class="mv-mtab" id="mv-t-nov" onclick="setMVMonth('nov')">Nov</button>
+      <button class="mv-mtab" id="mv-t-dic26" onclick="setMVMonth('dic26')">Dic 26</button>
       <button class="mv-mtab active" id="mv-t-ambos" onclick="setMVMonth('ambos')">Todo</button>
     </div>
     <div class="mv-search">
@@ -478,6 +481,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
       <button class="ab-mtab" id="ab-t-sep" onclick="setABMonth('sep')">Sep 2026</button>
       <button class="ab-mtab" id="ab-t-oct" onclick="setABMonth('oct')">Oct 2026</button>
       <button class="ab-mtab" id="ab-t-nov" onclick="setABMonth('nov')">Nov 2026</button>
+      <button class="ab-mtab" id="ab-t-dic26" onclick="setABMonth('dic26')">Dic 2026</button>
       <button class="ab-mtab active" id="ab-t-ambos" onclick="setABMonth('ambos')">Todo</button>
     </div>
     <div class="abtx-list">
@@ -505,33 +509,33 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 // Claves = mes calendario real de los cargos (no período de facturación)
 // dic=Dic2025, ene=Ene2026 … julio=Jul2026 (parcial: 01–04/07)
 const CATS = [
-  { key:'importaciones', label:'Alibaba / Proveedores', icon:'📦', dic:18451300, ene:13421018, feb: 4552385, mar:11090916, abr: 6357958, mayo:16414881, junio: 7088761, julio: 8406051, ago: 5652021, sep: 6380094, oct: 13916546, nov:        0, grupo:'emp' },
-  { key:'aliexpress', label:'AliExpress', icon:'🌐', dic: 1038700, ene:  238982, feb:  247615, mar:  709084, abr:  295557, mayo: 1785741, junio: 1080958, julio: 1139362, ago:  314783, sep:  452033, oct:    48195, nov:        0, grupo:'emp' },
-  { key:'cuotas', label:'Cuotas / Reestructuración', icon:'💳', dic: 1829815, ene: 2327671, feb: 2328507, mar: 2328508, abr: 2327671, mayo: 2327675, junio: 1747264, julio: 1747270, ago:  991956, sep:  991956, oct:   995076, nov:        0, grupo:'emp' },
-  { key:'publicidad', label:'Publicidad Digital', icon:'📣', dic: 2100000, ene: 1900000, feb: 1900000, mar: 1665379, abr: 1174565, mayo: 1842189, junio: 3106193, julio: 4314613, ago: 2791948, sep: 1998481, oct:  4506790, nov:   710567, grupo:'emp' },
-  { key:'courier', label:'Courier / Envíos', icon:'🚚', dic:  351096, ene:  350000, feb:  300000, mar:  350000, abr:  156400, mayo:  361347, junio:  178173, julio:  352200, ago:  277880, sep:  145960, oct:   471499, nov:    20961, grupo:'emp' },
-  { key:'retail', label:'Retail / Tiendas', icon:'🛍️', dic:  439970, ene:  100000, feb:   80000, mar:  231172, abr:  102910, mayo:  685053, junio:  191660, julio:   78459, ago:     616, sep:   16000, oct:    76953, nov:        0, grupo:'pers' },
-  { key:'gobimpuestos', label:'Gobierno / Impuestos', icon:'🏛️', dic: 1667933, ene:   66642, feb:       0, mar:       0, abr:       0, mayo: 1788066, junio:  179815, julio:  578266, ago:   32769, sep:  248254, oct:    73480, nov:        0, grupo:'emp' },
-  { key:'compras_empresa', label:'Compras Empresa', icon:'🏢', dic:  566666, ene:  566666, feb:  566666, mar: 1102751, abr:  566666, mayo: 1590570, junio:  668065, julio:  914459, ago: 1050114, sep:  718377, oct:   871291, nov:        0, grupo:'emp' },
-  { key:'prov_local', label:'Proveedor Local', icon:'🏪', dic:   39448, ene:       0, feb:       0, mar:   84000, abr:  143525, mayo:       0, junio:       0, julio:       0, ago:  275454, sep:       0, oct:   219189, nov:        0, grupo:'emp' },
-  { key:'telecom', label:'Telefonía', icon:'📡', dic:   28990, ene:   57980, feb:    6370, mar:       0, abr:       0, mayo:   28600, junio:   31242, julio:   62136, ago:   64343, sep:   75809, oct:    87434, nov:        0, grupo:'emp' },
-  { key:'onlineshopping', label:'Online Shopping', icon:'🛒', dic:  513257, ene:  253138, feb:  200000, mar:  791134, abr:  556756, mayo:  567599, junio:  368849, julio:  105655, ago:       0, sep:       0, oct:   139908, nov:        0, grupo:'emp' },
-  { key:'digital', label:'Digital / Suscripc.', icon:'💻', dic:  106150, ene:  163366, feb:  179140, mar:  300306, abr:  373280, mayo:  183446, junio:  142124, julio:  197175, ago:  283626, sep:  459558, oct:   272029, nov:    64017, grupo:'pers' },
-  { key:'supermercado', label:'Supermercado', icon:'🥦', dic:  299331, ene:  344738, feb:  262680, mar:  314209, abr:  245178, mayo:  417047, junio:  382367, julio:  607595, ago:  262688, sep:  330995, oct:   577615, nov:    58989, grupo:'casa' },
-  { key:'restaurantes', label:'Restaurantes / Cafés', icon:'🍽️', dic:  409990, ene:  311686, feb:   44800, mar:   22530, abr:  135175, mayo:  117346, junio:   33550, julio:   72140, ago:   59326, sep:  139135, oct:   202303, nov:    92074, grupo:'casa' },
-  { key:'combustible', label:'Combustible', icon:'⛽', dic:  185630, ene:  207818, feb:   91182, mar:   51129, abr:  246316, mayo:  131256, junio:  220026, julio:  132563, ago:  161901, sep:  139901, oct:   163544, nov:        0, grupo:'pers' },
-  { key:'viajes', label:'Viajes', icon:'✈️', dic:       0, ene:       0, feb:       0, mar:       0, abr:       0, mayo:       0, junio:       0, julio:       0, ago:       0, sep:       0, oct:  3813132, nov:        0, grupo:'pers' },
-  { key:'snack', label:'Snack', icon:'☕', dic:    8500, ene:    7840, feb:    4920, mar:    6648, abr:    7200, mayo:   21550, junio:   28230, julio:   37400, ago:    9500, sep:   12800, oct:    18630, nov:        0, grupo:'pers' },
-  { key:'salud_pers', label:'Salud', icon:'🩺', dic:  208178, ene:  215212, feb:  215726, mar:       0, abr:  192197, mayo:       0, junio:       0, julio:       0, ago:       0, sep:  106718, oct:        0, nov:        0, grupo:'pers' },
-  { key:'seguros', label:'Seguros', icon:'🛡️', dic:   25087, ene:   51519, feb:   58039, mar:  274279, abr:   50253, mayo:   61932, junio:   50365, julio:   51276, ago:   51301, sep:   66925, oct:    67261, nov:      866, grupo:'casa' },
-  { key:'carniceria', label:'Carnicería', icon:'🥩', dic:   23700, ene:   19560, feb:       0, mar:   15710, abr:   32200, mayo:  147110, junio:   68840, julio:   44000, ago:       0, sep:   24510, oct:        0, nov:        0, grupo:'casa' },
-  { key:'mascotas', label:'Mascotas', icon:'🐾', dic:   52480, ene:   65980, feb:       0, mar:   95000, abr:   32990, mayo:       0, junio:  134817, julio:  293490, ago:       0, sep:   62990, oct:        0, nov:        0, grupo:'casa' },
-  { key:'tiendas_hogar', label:'Tiendas Hogar', icon:'🏡', dic:   62590, ene:  204990, feb:       0, mar:       0, abr:       0, mayo:  231000, junio:       0, julio:   49609, ago:   58126, sep:   54227, oct:        0, nov:        0, grupo:'casa' },
-  { key:'salud', label:'Salud / Farmacia', icon:'💊', dic:   21988, ene:  210465, feb:       0, mar:  101397, abr:   91576, mayo:  156463, junio:  390561, julio:  289577, ago:  190952, sep:  151745, oct:   881453, nov:        0, grupo:'casa' },
-  { key:'servicios', label:'Servicios Básicos', icon:'💧', dic:   99990, ene:  113990, feb:   65600, mar:   33010, abr:       0, mayo:   45579, junio:  477822, julio:   13150, ago:  540272, sep:  134663, oct:   734252, nov:        0, grupo:'casa' },
-  { key:'inet', label:'Inet', icon:'🛜', dic:   33390, ene:   33390, feb:   33390, mar:   33390, abr:   87789, mayo:   62889, junio:   64889, julio:   64889, ago:   64889, sep:   64889, oct:    49989, nov:    14900, grupo:'casa' },
-  { key:'gas', label:'Gas', icon:'🔥', dic:       0, ene:       0, feb:       0, mar:       0, abr:       0, mayo:       0, junio:  199415, julio:       0, ago:       0, sep:       0, oct:   199871, nov:        0, grupo:'casa' },
-  { key:'otros', label:'Otros / Servicios', icon:'🔧', dic:   38274, ene:  223444, feb:       0, mar:       0, abr:   22010, mayo:  100000, junio:   85304, julio:   60378, ago:   57740, sep:  105140, oct:   229989, nov:    65500, grupo:'pers' },
+  { key:'importaciones', label:'Alibaba / Proveedores', icon:'📦', dic:18451300, ene:13421018, feb: 4552385, mar:11090916, abr: 6357958, mayo:16414881, junio: 7088761, julio: 8406051, ago: 5652021, sep: 6380094, oct: 13916546, nov: 21575689, dic26:  4616953, grupo:'emp' },
+  { key:'aliexpress', label:'AliExpress', icon:'🌐', dic: 1038700, ene:  238982, feb:  247615, mar:  709084, abr:  295557, mayo: 1785741, junio: 1080958, julio: 1139362, ago:  314783, sep:  452033, oct:    48195, nov:    71223, dic26:        0, grupo:'emp' },
+  { key:'cuotas', label:'Cuotas / Reestructuración', icon:'💳', dic: 1829815, ene: 2327671, feb: 2328507, mar: 2328508, abr: 2327671, mayo: 2327675, junio: 1747264, julio: 1747270, ago:  991956, sep:  991956, oct:   995076, nov:  1069326, dic26:        0, grupo:'emp' },
+  { key:'publicidad', label:'Publicidad Digital', icon:'📣', dic: 2100000, ene: 1900000, feb: 1900000, mar: 1665379, abr: 1174565, mayo: 1842189, junio: 3106193, julio: 4314613, ago: 2791948, sep: 1998481, oct:  4506790, nov:  5094425, dic26:   948795, grupo:'emp' },
+  { key:'courier', label:'Courier / Envíos', icon:'🚚', dic:  351096, ene:  350000, feb:  300000, mar:  350000, abr:  156400, mayo:  361347, junio:  178173, julio:  352200, ago:  277880, sep:  145960, oct:   471499, nov:   420567, dic26:    37200, grupo:'emp' },
+  { key:'retail', label:'Retail / Tiendas', icon:'🛍️', dic:  439970, ene:  100000, feb:   80000, mar:  231172, abr:  102910, mayo:  685053, junio:  191660, julio:   78459, ago:     616, sep:   16000, oct:    76953, nov:    99716, dic26:        0, grupo:'pers' },
+  { key:'gobimpuestos', label:'Gobierno / Impuestos', icon:'🏛️', dic: 1667933, ene:   66642, feb:       0, mar:       0, abr:       0, mayo: 1788066, junio:  179815, julio:  578266, ago:   32769, sep:  248254, oct:    73480, nov:        0, dic26:        0, grupo:'emp' },
+  { key:'compras_empresa', label:'Compras Empresa', icon:'🏢', dic:  566666, ene:  566666, feb:  566666, mar: 1102751, abr:  566666, mayo: 1590570, junio:  668065, julio:  914459, ago: 1050114, sep:  718377, oct:   871291, nov:   847915, dic26:        0, grupo:'emp' },
+  { key:'prov_local', label:'Proveedor Local', icon:'🏪', dic:   39448, ene:       0, feb:       0, mar:   84000, abr:  143525, mayo:       0, junio:       0, julio:       0, ago:  275454, sep:       0, oct:   219189, nov:        0, dic26:        0, grupo:'emp' },
+  { key:'telecom', label:'Telefonía', icon:'📡', dic:   28990, ene:   57980, feb:    6370, mar:       0, abr:       0, mayo:   28600, junio:   31242, julio:   62136, ago:   64343, sep:   75809, oct:    87434, nov:    97219, dic26:        0, grupo:'emp' },
+  { key:'onlineshopping', label:'Online Shopping', icon:'🛒', dic:  513257, ene:  253138, feb:  200000, mar:  791134, abr:  556756, mayo:  567599, junio:  368849, julio:  105655, ago:       0, sep:       0, oct:   139908, nov:        0, dic26:        0, grupo:'emp' },
+  { key:'digital', label:'Digital / Suscripc.', icon:'💻', dic:  106150, ene:  163366, feb:  179140, mar:  300306, abr:  373280, mayo:  183446, junio:  142124, julio:  197175, ago:  283626, sep:  459558, oct:   272029, nov:   335551, dic26:    13603, grupo:'pers' },
+  { key:'supermercado', label:'Supermercado', icon:'🥦', dic:  299331, ene:  344738, feb:  262680, mar:  314209, abr:  245178, mayo:  417047, junio:  382367, julio:  607595, ago:  262688, sep:  330995, oct:   577615, nov:   544869, dic26:    20844, grupo:'casa' },
+  { key:'restaurantes', label:'Restaurantes / Cafés', icon:'🍽️', dic:  409990, ene:  311686, feb:   44800, mar:   22530, abr:  135175, mayo:  117346, junio:   33550, julio:   72140, ago:   59326, sep:  139135, oct:   202303, nov:   311152, dic26:    12175, grupo:'casa' },
+  { key:'combustible', label:'Combustible', icon:'⛽', dic:  185630, ene:  207818, feb:   91182, mar:   51129, abr:  246316, mayo:  131256, junio:  220026, julio:  132563, ago:  161901, sep:  139901, oct:   163544, nov:   146061, dic26:    30500, grupo:'pers' },
+  { key:'viajes', label:'Viajes', icon:'✈️', dic:       0, ene:       0, feb:       0, mar:       0, abr:       0, mayo:       0, junio:       0, julio:       0, ago:       0, sep:       0, oct:  3813132, nov:        0, dic26:        0, grupo:'pers' },
+  { key:'snack', label:'Snack', icon:'☕', dic:    8500, ene:    7840, feb:    4920, mar:    6648, abr:    7200, mayo:   21550, junio:   28230, julio:   37400, ago:    9500, sep:   12800, oct:    18630, nov:    33920, dic26:        0, grupo:'pers' },
+  { key:'salud_pers', label:'Salud', icon:'🩺', dic:  208178, ene:  215212, feb:  215726, mar:       0, abr:  192197, mayo:       0, junio:       0, julio:       0, ago:       0, sep:  106718, oct:        0, nov:        0, dic26:        0, grupo:'pers' },
+  { key:'seguros', label:'Seguros', icon:'🛡️', dic:   25087, ene:   51519, feb:   58039, mar:  274279, abr:   50253, mayo:   61932, junio:   50365, julio:   51276, ago:   51301, sep:   66925, oct:    67261, nov:    67565, dic26:      871, grupo:'casa' },
+  { key:'carniceria', label:'Carnicería', icon:'🥩', dic:   23700, ene:   19560, feb:       0, mar:   15710, abr:   32200, mayo:  147110, junio:   68840, julio:   44000, ago:       0, sep:   24510, oct:        0, nov:    24780, dic26:        0, grupo:'casa' },
+  { key:'mascotas', label:'Mascotas', icon:'🐾', dic:   52480, ene:   65980, feb:       0, mar:   95000, abr:   32990, mayo:       0, junio:  134817, julio:  293490, ago:       0, sep:   62990, oct:        0, nov:        0, dic26:        0, grupo:'casa' },
+  { key:'tiendas_hogar', label:'Tiendas Hogar', icon:'🏡', dic:   62590, ene:  204990, feb:       0, mar:       0, abr:       0, mayo:  231000, junio:       0, julio:   49609, ago:   58126, sep:   54227, oct:        0, nov:     7000, dic26:        0, grupo:'casa' },
+  { key:'salud', label:'Salud / Farmacia', icon:'💊', dic:   21988, ene:  210465, feb:       0, mar:  101397, abr:   91576, mayo:  156463, junio:  390561, julio:  289577, ago:  190952, sep:  151745, oct:   881453, nov:    47739, dic26:        0, grupo:'casa' },
+  { key:'servicios', label:'Servicios Básicos', icon:'💧', dic:   99990, ene:  113990, feb:   65600, mar:   33010, abr:       0, mayo:   45579, junio:  477822, julio:   13150, ago:  540272, sep:  134663, oct:   734252, nov:        0, dic26:     9150, grupo:'casa' },
+  { key:'inet', label:'Inet', icon:'🛜', dic:   33390, ene:   33390, feb:   33390, mar:   33390, abr:   87789, mayo:   62889, junio:   64889, julio:   64889, ago:   64889, sep:   64889, oct:    49989, nov:    79789, dic26:        0, grupo:'casa' },
+  { key:'gas', label:'Gas', icon:'🔥', dic:       0, ene:       0, feb:       0, mar:       0, abr:       0, mayo:       0, junio:  199415, julio:       0, ago:       0, sep:       0, oct:   199871, nov:        0, dic26:        0, grupo:'casa' },
+  { key:'otros', label:'Otros / Servicios', icon:'🔧', dic:   38274, ene:  223444, feb:       0, mar:       0, abr:   22010, mayo:  100000, junio:   85304, julio:   60378, ago:   57740, sep:  105140, oct:   229989, nov:    95240, dic26:    20800, grupo:'pers' },
 ];
 
 // ════════════════════════════════════════════════
@@ -784,6 +788,40 @@ const ABONOS = {
     {desc:'Pago Tarjeta CMR', fecha:'04/11', monto:360004},
     {desc:'Pago Tarjeta CMR', fecha:'04/11', monto:700004},
   ]
+  ,
+  dic:[
+    {desc:'Pago Tarjeta CMR', fecha:'05/11', monto:400005},
+    {desc:'Pago Tarjeta CMR', fecha:'05/11', monto:50005},
+    {desc:'Pago Tarjeta CMR', fecha:'06/11', monto:500006},
+    {desc:'Pago Tarjeta CMR', fecha:'07/11', monto:4000007},
+    {desc:'Pago Tarjeta CMR', fecha:'09/11', monto:1194009},
+    {desc:'Pago Tarjeta CMR', fecha:'11/11', monto:3000011},
+    {desc:'Pago Tarjeta CMR', fecha:'13/11', monto:500013},
+    {desc:'Pago Tarjeta CMR', fecha:'16/11', monto:790016},
+    {desc:'Pago Tarjeta CMR', fecha:'17/11', monto:800017},
+    {desc:'Pago Tarjeta CMR', fecha:'18/11', monto:640018},
+    {desc:'Pago Tarjeta CMR', fecha:'19/11', monto:500019},
+    {desc:'Pago Tarjeta CMR', fecha:'20/11', monto:500020},
+    {desc:'Pago Tarjeta CMR', fecha:'21/11', monto:500021},
+    {desc:'Pago Tarjeta CMR', fecha:'23/11', monto:2000023},
+    {desc:'Pago Tarjeta CMR', fecha:'24/11', monto:600024},
+    {desc:'Pago Tarjeta CMR', fecha:'25/11', monto:700025},
+    {desc:'Pago Tarjeta CMR', fecha:'25/11', monto:300052},
+    {desc:'Pago Tarjeta CMR', fecha:'26/11', monto:400026},
+    {desc:'Pago Tarjeta CMR', fecha:'26/11', monto:2000026},
+    {desc:'Pago Tarjeta CMR', fecha:'27/11', monto:500027},
+    {desc:'Pago Tarjeta CMR', fecha:'28/11', monto:500028},
+    {desc:'Pago Tarjeta CMR', fecha:'29/11', monto:3000029},
+    {desc:'Pago Tarjeta CMR', fecha:'29/11', monto:100029},
+    {desc:'Pago Tarjeta CMR', fecha:'30/11', monto:300030},
+    {desc:'Pago Tarjeta CMR', fecha:'30/11', monto:2000030},
+    {desc:'Pago Tarjeta CMR', fecha:'30/11', monto:2300030},
+    {desc:'Pago Tarjeta CMR', fecha:'01/12', monto:700001},
+    {desc:'Pago Tarjeta CMR', fecha:'02/12', monto:2000002},
+    {desc:'Pago Tarjeta CMR', fecha:'02/12', monto:600002},
+    {desc:'Pago Tarjeta CMR', fecha:'03/12', monto:2500003},
+    {desc:'Pago Tarjeta CMR', fecha:'03/12', monto:100003},
+  ]
 };
 
 // ════════════════════════════════════════════════
@@ -791,6 +829,48 @@ const ABONOS = {
 // ════════════════════════════════════════════════
 const TX = {
   importaciones:{
+    dic:[
+      {desc:'Mp *alipaysingaporeec', fecha:'04/11', monto:68139},
+      {desc:'Alibaba.com', fecha:'04/11', monto:1823668},
+      {desc:'Impuestos DHL', fecha:'05/11', monto:270955},
+      {desc:'Impuestos DHL', fecha:'05/11', monto:346900},
+      {desc:'Mp *alipaysingaporeec', fecha:'09/11', monto:352660},
+      {desc:'Mp *alipaysingaporeec', fecha:'09/11', monto:283238},
+      {desc:'Mp *alipaysingaporeec', fecha:'09/11', monto:22372},
+      {desc:'Mp *alipaysingaporeec', fecha:'09/11', monto:239679},
+      {desc:'Alibaba.com', fecha:'09/11', monto:1655830},
+      {desc:'Mp *alipaysingaporeec', fecha:'10/11', monto:104839},
+      {desc:'Mp *alipaysingaporeec', fecha:'10/11', monto:22722},
+      {desc:'Alibaba.com', fecha:'11/11', monto:1713766},
+      {desc:'Alibaba.com', fecha:'13/11', monto:1794520},
+      {desc:'Mp *alipaysingaporeec', fecha:'16/11', monto:109240},
+      {desc:'Impuestos DHL', fecha:'16/11', monto:289419},
+      {desc:'Mp *alipaysingaporeec', fecha:'16/11', monto:96848},
+      {desc:'Impuestos DHL', fecha:'17/11', monto:277224},
+      {desc:'Impuestos DHL', fecha:'17/11', monto:357378},
+      {desc:'Mp *alipaysingaporeec', fecha:'18/11', monto:440194},
+      {desc:'Mp *alipaysingaporeec', fecha:'18/11', monto:91759},
+      {desc:'Impuestos DHL', fecha:'19/11', monto:281011},
+      {desc:'Mp *alipaysingaporeec', fecha:'20/11', monto:268822},
+      {desc:'Alibaba.com', fecha:'23/11', monto:1698310},
+      {desc:'Mp *alipaysingaporeec', fecha:'24/11', monto:139963},
+      {desc:'Impuestos DHL', fecha:'24/11', monto:359095},
+      {desc:'Alibaba.com', fecha:'26/11', monto:1956133},
+      {desc:'Paypal *Shopify', fecha:'26/11', monto:100807},
+      {desc:'Mp *alipaysingaporeec', fecha:'26/11', monto:30119},
+      {desc:'Alibaba.com', fecha:'29/11', monto:1929281},
+      {desc:'Mp *alipaysingaporeec', fecha:'29/11', monto:319284},
+      {desc:'Mp *alipaysingaporeec', fecha:'30/11', monto:160428},
+      {desc:'Mp *alipaysingaporeec', fecha:'30/11', monto:152094},
+      {desc:'Alibaba.com', fecha:'30/11', monto:1891370},
+      {desc:'Mp *alipaysingaporeec', fecha:'30/11', monto:27263},
+      {desc:'Alibaba.com', fecha:'30/11', monto:1900359},
+      {desc:'Paypal *Shopify', fecha:'01/12', monto:18491},
+      {desc:'Impuestos DHL', fecha:'02/12', monto:293333},
+      {desc:'Impuestos DHL', fecha:'02/12', monto:359959},
+      {desc:'Alibaba.com', fecha:'03/12', monto:1966706},
+      {desc:'Alibaba.com', fecha:'04/12', monto:1978464},
+    ],
     nov:[
       {desc:'Mp *alipaysingaporeec', fecha:'03/10', monto:89125},
       {desc:'Alibaba.com', fecha:'06/10', monto:1392796},
@@ -995,6 +1075,10 @@ const TX = {
     ]
   },
   aliexpress:{
+    dic:[
+      {desc:'Www.aliexpre', fecha:'10/11', monto:41734},
+      {desc:'Www.aliexpre', fecha:'26/11', monto:29489},
+    ],
     nov:[
       {desc:'Www.aliexpre', fecha:'08/10', monto:48195},
     ],
@@ -1107,6 +1191,115 @@ const TX = {
     ],
   },
   publicidad:{
+    dic:[
+      {desc:'Facebk *Gnjqzc68U4', fecha:'04/11', monto:15024},
+      {desc:'Facebk *G85Rdds7U4', fecha:'04/11', monto:7512},
+      {desc:'Google*Ads3609792248', fecha:'05/11', monto:50000},
+      {desc:'Facebk *N74Y7E28U4', fecha:'05/11', monto:3339},
+      {desc:'Facebk *Xc4X9D68U4', fecha:'06/11', monto:50000},
+      {desc:'Facebk *Tf9Psen8U4', fecha:'06/11', monto:21246},
+      {desc:'Facebk *Rmtrtcj8U4', fecha:'06/11', monto:10628},
+      {desc:'Facebk *74Drae28U4', fecha:'06/11', monto:10623},
+      {desc:'Facebk *Ht9Psen8U4', fecha:'06/11', monto:42492},
+      {desc:'Google*Ads3609792248', fecha:'07/11', monto:309469},
+      {desc:'Facebk *Mkxy3Fn8U4', fecha:'07/11', monto:50000},
+      {desc:'Facebk *Sqtpzcw7U4', fecha:'07/11', monto:50000},
+      {desc:'Facebk *A7B8Hfa8U4', fecha:'08/11', monto:50000},
+      {desc:'Facebk *Fnqlqe28U4', fecha:'08/11', monto:50000},
+      {desc:'Facebk *2Be3Eds8U4', fecha:'09/11', monto:50000},
+      {desc:'Facebk *L9Muadj8U4', fecha:'09/11', monto:50000},
+      {desc:'Facebk *L9Bt9Es7U4', fecha:'10/11', monto:50000},
+      {desc:'Google*Ads3609792248', fecha:'10/11', monto:100000},
+      {desc:'Facebk *U4Us5F28U4', fecha:'11/11', monto:50000},
+      {desc:'Facebk *F83Qbes7U4', fecha:'11/11', monto:50000},
+      {desc:'Facebk *H8Vwaf28U4', fecha:'12/11', monto:50000},
+      {desc:'Facebk *Eawnpdw7U4', fecha:'12/11', monto:50000},
+      {desc:'Facebk *Wbttbe68U4', fecha:'13/11', monto:50000},
+      {desc:'Facebk *34Ld7Ga8U4', fecha:'13/11', monto:50000},
+      {desc:'Facebk *48Aa3Ej8U4', fecha:'14/11', monto:50000},
+      {desc:'Facebk *Cvdfcej8U4', fecha:'15/11', monto:50000},
+      {desc:'Facebk *Agrvxee8U4', fecha:'16/11', monto:50000},
+      {desc:'Facebk *B8H3Cgn8U4', fecha:'16/11', monto:6254},
+      {desc:'Facebk *86Hj5Fs7U4', fecha:'16/11', monto:12508},
+      {desc:'Facebk *84A8Dfs7U4', fecha:'17/11', monto:50000},
+      {desc:'Facebk *49Rsgew7U4', fecha:'17/11', monto:50000},
+      {desc:'Facebk *3Btcsej8U4', fecha:'18/11', monto:50000},
+      {desc:'Facebk *Xun5New7U4', fecha:'18/11', monto:50000},
+      {desc:'Facebk *Ng2Gvgn8U4', fecha:'19/11', monto:12534},
+      {desc:'Facebk *97Qynfs7U4', fecha:'19/11', monto:25068},
+      {desc:'Facebk *8Ce9Wew7U4', fecha:'19/11', monto:6272},
+      {desc:'Facebk *Ucpynfs7U4', fecha:'19/11', monto:6267},
+      {desc:'Facebk *7Q8R5Ha8U4', fecha:'19/11', monto:50000},
+      {desc:'Facebk *Dy2V4Fs8U4', fecha:'20/11', monto:50000},
+      {desc:'Facebk *Zbsreg28U4', fecha:'20/11', monto:50000},
+      {desc:'Facebk *H8S6Kha8U4', fecha:'21/11', monto:50000},
+      {desc:'Facebk *Et8B5Fj8U4', fecha:'21/11', monto:50000},
+      {desc:'Facebk *Cvuwtfe8U4', fecha:'22/11', monto:50000},
+      {desc:'Facebk *Xu3Vdfj8U4', fecha:'22/11', monto:50000},
+      {desc:'Facebk *Lb2Fkfs8U4', fecha:'23/11', monto:50000},
+      {desc:'Facebk *Qyqnug28U4', fecha:'23/11', monto:50000},
+      {desc:'Facebk *C5Q8Mfw7U4', fecha:'24/11', monto:50000},
+      {desc:'Facebk *26Ymjfj8U4', fecha:'24/11', monto:50000},
+      {desc:'Facebk *Az6Shgs7U4', fecha:'25/11', monto:50000},
+      {desc:'Facebk *Mrmylhn8U4', fecha:'25/11', monto:50000},
+      {desc:'Facebk* Pqpj8Ja8U4', fecha:'26/11', monto:50000},
+      {desc:'Google *Ads3609792248', fecha:'26/11', monto:300000},
+      {desc:'Facebk *4Gvzthn8U4', fecha:'26/11', monto:50000},
+      {desc:'Facebk *Bn7Gvfw7U4', fecha:'26/11', monto:50000},
+      {desc:'Facebk *Vy2Lege8U4', fecha:'26/11', monto:50000},
+      {desc:'Facebk *F44P5Ja8U4', fecha:'26/11', monto:50000},
+      {desc:'Facebk *V9Vd6G68U4', fecha:'26/11', monto:50000},
+      {desc:'Facebk *Gx7Lxhn8U4', fecha:'27/11', monto:6262},
+      {desc:'Facebk *Ww7Rag68U4', fecha:'27/11', monto:50000},
+      {desc:'Facebk *Q2Smgg68U4', fecha:'28/11', monto:50000},
+      {desc:'Facebk *5D5Zjg68U4', fecha:'28/11', monto:50000},
+      {desc:'Facebk *Tax76Gs8U4', fecha:'28/11', monto:50000},
+      {desc:'Facebk *Hbz52Jn8U4', fecha:'28/11', monto:50000},
+      {desc:'Facebk *Xu9Fkge8U4', fecha:'28/11', monto:38360},
+      {desc:'Facebk *7G8Ytgs7U4', fecha:'28/11', monto:50000},
+      {desc:'Facebk *6P746Gs8U4', fecha:'28/11', monto:50000},
+      {desc:'Facebk *V8Xc4Gw7U4', fecha:'28/11', monto:50000},
+      {desc:'Facebk *M6Xeeja8U4', fecha:'28/11', monto:50000},
+      {desc:'Facebk *Rmwkng68U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *5Tzcph28U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *6Yf3Mg68U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *Tzjv8Jn8U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *R8S7Dgs8U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *Wgppsge8U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *W58Tnh28U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *6Ses8Gw7U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *Nv4Bkg68U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *F9Dnygs7U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *Wxa4Kg68U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *E73Z8Gw7U4', fecha:'29/11', monto:50000},
+      {desc:'Facebk *Fh7Mdgj8U4', fecha:'30/11', monto:50000},
+      {desc:'Facebk *Exzxqja8U4', fecha:'30/11', monto:50000},
+      {desc:'Facebk *3Mn5Vge8U4', fecha:'30/11', monto:50000},
+      {desc:'Facebk *3Whauh28U4', fecha:'30/11', monto:50000},
+      {desc:'Facebk *P3M3Pg68U4', fecha:'30/11', monto:50000},
+      {desc:'Facebk *Eyubnja8U4', fecha:'30/11', monto:50000},
+      {desc:'Facebk *838Jcgw7U4', fecha:'30/11', monto:50000},
+      {desc:'Facebk *Jtmybhs7U4', fecha:'01/12', monto:50000},
+      {desc:'Facebk *N43Jbhs7U4', fecha:'01/12', monto:50000},
+      {desc:'Google *Ads6961345335', fecha:'01/12', monto:26258},
+      {desc:'Facebk *Dd5Wmgs8U4', fecha:'01/12', monto:50000},
+      {desc:'Facebk* Ndx4Kjn8U4', fecha:'01/12', monto:50000},
+      {desc:'Facebk *7C9Lejn8U4', fecha:'01/12', monto:50000},
+      {desc:'Facebk *3889Xge8U4', fecha:'01/12', monto:50000},
+      {desc:'Facebk *Hqkg9Hs7U4', fecha:'01/12', monto:50000},
+      {desc:'Facebk *Ku5C2Ka8U4', fecha:'02/12', monto:50000},
+      {desc:'Facebk *96Tgljn8U4', fecha:'02/12', monto:22537},
+      {desc:'Facebk *45Qv5J28U4', fecha:'02/12', monto:50000},
+      {desc:'Facebk *Zuj6Sgs8U4', fecha:'02/12', monto:50000},
+      {desc:'Facebk *Tmjb3J28U4', fecha:'02/12', monto:50000},
+      {desc:'Facebk *Jnjfmgw7U4', fecha:'02/12', monto:50000},
+      {desc:'Facebk *Mlw5Bhe8U4', fecha:'03/12', monto:50000},
+      {desc:'Facebk *Nfjbaj28U4', fecha:'03/12', monto:50000},
+      {desc:'Facebk *C9Zyjhs7U4', fecha:'03/12', monto:50000},
+      {desc:'Facebk *Qfehche8U4', fecha:'03/12', monto:50000},
+      {desc:'Facebk *Qgz99He8U4', fecha:'03/12', monto:50000},
+      {desc:'Facebk *Jexhvjn8U4', fecha:'04/12', monto:50000},
+    ],
     nov:[
       {desc:'Facebk *h8rc', fecha:'04/10', monto:60005},
       {desc:'Facebk *atrl', fecha:'05/10', monto:60000},
@@ -1502,6 +1695,28 @@ const TX = {
     ]
   },
   courier:{
+    dic:[
+      {desc:'Blue Express Sa', fecha:'04/11', monto:13406},
+      {desc:'Blue Express Sa', fecha:'09/11', monto:31500},
+      {desc:'Blue Express Sa', fecha:'10/11', monto:19300},
+      {desc:'Blue Express Sa', fecha:'11/11', monto:13500},
+      {desc:'Blue Express Sa', fecha:'13/11', monto:19500},
+      {desc:'Blue Express Sa', fecha:'16/11', monto:25700},
+      {desc:'Blue Express Sa', fecha:'16/11', monto:22100},
+      {desc:'Blue Express Sa', fecha:'17/11', monto:17600},
+      {desc:'Blue Express Sa', fecha:'18/11', monto:18800},
+      {desc:'Blue Express Sa', fecha:'20/11', monto:28500},
+      {desc:'Blue Express Sa', fecha:'23/11', monto:29900},
+      {desc:'Blue Express Sa', fecha:'25/11', monto:16800},
+      {desc:'Blue Express Sa', fecha:'26/11', monto:9300},
+      {desc:'Blue Express Sa', fecha:'27/11', monto:24000},
+      {desc:'Blue Express Sa', fecha:'30/11', monto:7600},
+      {desc:'Blue Express Sa', fecha:'30/11', monto:26100},
+      {desc:'Blue Express Sa', fecha:'30/11', monto:3800},
+      {desc:'Blue Express Sa', fecha:'30/11', monto:72200},
+      {desc:'Blue Express Sa', fecha:'01/12', monto:32900},
+      {desc:'Blue Express Sa', fecha:'02/12', monto:4300},
+    ],
     nov:[
       {desc:'Blue express sa', fecha:'05/10', monto:17300},
       {desc:'Blue express sa', fecha:'05/10', monto:9000},
@@ -1675,6 +1890,20 @@ const TX = {
     ]
   },
   cuotas:{
+    dic:[
+      {desc:'Mp *Mercadopago N (01/06)', fecha:'05/11', monto:4995},
+      {desc:'Mp *Mercadopago N (01/06)', fecha:'05/11', monto:11398},
+      {desc:'Mp *Mercadopago N (01/06)', fecha:'05/11', monto:4295},
+      {desc:'Merpago*Mercadolibre (01/06)', fecha:'05/11', monto:11451},
+      {desc:'Comercial E Industria (01/03)', fecha:'05/11', monto:33330},
+      {desc:'Mercado Libre (01/12)', fecha:'05/11', monto:1260},
+      {desc:'Mp *Mercadopago N (01/06)', fecha:'05/11', monto:7521},
+      {desc:'Mp *Infanti (02/12)', fecha:'05/11', monto:1040},
+      {desc:'Mercado Libre (02/06)', fecha:'05/11', monto:2080},
+      {desc:'Mercadopago *Mercadol (11/12)', fecha:'05/11', monto:2056},
+      {desc:'Super Avance Con Seguro (11/30)', fecha:'05/11', monto:497856},
+      {desc:'Reestructuracion Super Avance (16/20)', fecha:'05/11', monto:492044},
+    ],
     nov:[
       {desc:'Mercadopago *mercadol (cuota 10/12)', fecha:'05/10', monto:2056},
       {desc:'Mercado libre (cuota 01/06)', fecha:'05/10', monto:2080},
@@ -1775,6 +2004,9 @@ const TX = {
     ]
   },
   tiendas_hogar:{
+    dic:[
+      {desc:'Tuu*Ferreteria El Junq', fecha:'24/11', monto:7000},
+    ],
     oct:[
       {desc:'SODIMAC HC Huechuraba', fecha:'15/09', monto:54227},
     ],
@@ -1803,6 +2035,13 @@ const TX = {
     ]
   },
   compras_empresa:{
+    dic:[
+      {desc:'Shopify* 616528116', fecha:'04/11', monto:1185},
+      {desc:'Shopify* 621181254', fecha:'12/11', monto:242784},
+      {desc:'Ad Franq Renacimiento', fecha:'13/11', monto:14080},
+      {desc:'Abacam Eirl', fecha:'19/11', monto:23200},
+      {desc:'Forum', fecha:'25/11', monto:566666},
+    ],
     nov:[
       {desc:'Shopify* 599', fecha:'05/10', monto:1192},
       {desc:'Shopify* 604', fecha:'14/10', monto:296593},
@@ -1962,6 +2201,27 @@ const TX = {
     ]
   },
   supermercado:{
+    dic:[
+      {desc:'Lider.Cl', fecha:'05/11', monto:44465},
+      {desc:'Devolucion Compra Lider.Cl', fecha:'05/11', monto:-1590},
+      {desc:'Autoservicio Cl Alema', fecha:'06/11', monto:5304},
+      {desc:'Minimarket Walter Riv', fecha:'07/11', monto:5200},
+      {desc:'Emporio Lo Pinto Spa', fecha:'08/11', monto:10450},
+      {desc:'Lider.Cl', fecha:'09/11', monto:108060},
+      {desc:'Lider.Cl', fecha:'09/11', monto:8970},
+      {desc:'Alafruta', fecha:'13/11', monto:3390},
+      {desc:'Merpago*Kiosko', fecha:'16/11', monto:1500},
+      {desc:'Autoservicio Cl Alema', fecha:'18/11', monto:5805},
+      {desc:'Emporio Lo Pinto Spa', fecha:'18/11', monto:24370},
+      {desc:'Devolucion Compra Lider.Cl', fecha:'20/11', monto:-1303},
+      {desc:'Lider.Cl', fecha:'20/11', monto:105163},
+      {desc:'Minimarket Walter Riv', fecha:'27/11', monto:5180},
+      {desc:'Devolucion Compra Lider.Cl', fecha:'29/11', monto:-14996},
+      {desc:'Lider.Cl', fecha:'29/11', monto:169405},
+      {desc:'Lider.Cl', fecha:'30/11', monto:6507},
+      {desc:'Autoservicio Cl Alema', fecha:'02/12', monto:5304},
+      {desc:'Emporio Lo Pinto Spa', fecha:'02/12', monto:15540},
+    ],
     nov:[
       {desc:'Lider.cl', fecha:'06/10', monto:94229},
       {desc:'Jumbo con con', fecha:'10/10', monto:10710},
@@ -2094,6 +2354,29 @@ const TX = {
     ]
   },
   restaurantes:{
+    dic:[
+      {desc:'Uber Eats', fecha:'08/11', monto:30858},
+      {desc:'Restaurante Querida L', fecha:'13/11', monto:27940},
+      {desc:'Merpago*Carlali', fecha:'14/11', monto:10000},
+      {desc:'Arca De Noe', fecha:'14/11', monto:1250},
+      {desc:'Merpago*Wau', fecha:'17/11', monto:4300},
+      {desc:'Cupbab Express Spa', fecha:'18/11', monto:21000},
+      {desc:'Merpago*Dondeelchelo', fecha:'19/11', monto:2700},
+      {desc:'Merpago*Dondeelchelo', fecha:'19/11', monto:2630},
+      {desc:'Mc Donalds', fecha:'19/11', monto:12390},
+      {desc:'Cupbab Express Spa', fecha:'21/11', monto:21000},
+      {desc:'Merpago*Ateneaspa', fecha:'23/11', monto:5600},
+      {desc:'Merpago*Dondeelchelo', fecha:'24/11', monto:3700},
+      {desc:'Merpago*Aramark', fecha:'25/11', monto:12980},
+      {desc:'Don Richard Lampa', fecha:'25/11', monto:2770},
+      {desc:'Don Richard Lampa', fecha:'25/11', monto:15000},
+      {desc:'Merpago*Dondeelchelo', fecha:'28/11', monto:7710},
+      {desc:'Cupbab Express Spa', fecha:'28/11', monto:21000},
+      {desc:'Merpago*Dulceriaamspa', fecha:'29/11', monto:3000},
+      {desc:'Chicureo', fecha:'29/11', monto:13250},
+      {desc:'Merpago*Dondeelchelo', fecha:'02/12', monto:6380},
+      {desc:'Uber', fecha:'03/12', monto:5795},
+    ],
     nov:[
       {desc:'Cupbab express spa', fecha:'14/10', monto:20000},
       {desc:'Apumanque 158', fecha:'16/10', monto:9980},
@@ -2190,6 +2473,12 @@ const TX = {
     ]
   },
   combustible:{
+    dic:[
+      {desc:'Shell Panam. Norte', fecha:'08/11', monto:50912},
+      {desc:'Shell F111 C.Indias 1', fecha:'19/11', monto:53847},
+      {desc:'Shell Panam. Norte', fecha:'24/11', monto:41302},
+      {desc:'Copec Asistido', fecha:'03/12', monto:30500},
+    ],
     nov:[
       {desc:'Shell panam. norte', fecha:'24/10', monto:51679},
       {desc:'Shell panam. norte', fecha:'30/10', monto:56800},
@@ -2243,6 +2532,10 @@ const TX = {
     ]
   },
   seguros:{
+    dic:[
+      {desc:'Seguros Digital', fecha:'23/11', monto:66699},
+      {desc:'Pa 04-12 Seg Desgravamen 06247', fecha:'02/12', monto:871},
+    ],
     nov:[
       {desc:'Kushkiseguros', fecha:'23/10', monto:66398},
       {desc:'03-12 seg desgravamen 06247', fecha:'02/11', monto:866},
@@ -2284,6 +2577,10 @@ const TX = {
     ]
   },
   carniceria:{
+    dic:[
+      {desc:'Carnes Ganadera El Co', fecha:'07/11', monto:19380},
+      {desc:'Carnes Ganadera El Co', fecha:'10/11', monto:5400},
+    ],
     oct:[
       {desc:'Carnes Ganadera El Co', fecha:'17/09', monto:10720},
       {desc:'Carnes Ganadera El Co', fecha:'22/09', monto:13790},
@@ -2323,6 +2620,12 @@ const TX = {
     ]
   },
   salud:{
+    dic:[
+      {desc:'Salcobrand Manquehue N', fecha:'11/11', monto:21299},
+      {desc:'Salcobrand Manquehue N', fecha:'18/11', monto:17335},
+      {desc:'Bupa Admin Y Serv', fecha:'23/11', monto:3300},
+      {desc:'Dr. Clinica Alemana Santi', fecha:'25/11', monto:5805},
+    ],
     nov:[
       {desc:'Clinica ivi', fecha:'09/10', monto:483491},
       {desc:'Farm.ahumada spa l695', fecha:'10/10', monto:30659},
@@ -2414,6 +2717,13 @@ const TX = {
     ]
   },
   retail:{
+    dic:[
+      {desc:'RedGloba*PARIS', fecha:'16/11', monto:4500},
+      {desc:'RedGloba*PARIS', fecha:'24/11', monto:4500},
+      {desc:'RedGloba*PARIS', fecha:'28/11', monto:4500},
+      {desc:'Cv 1004', fecha:'28/11', monto:41226},
+      {desc:'Puelche Spa', fecha:'29/11', monto:44990},
+    ],
     nov:[
       {desc:'Pillin', fecha:'07/10', monto:54770},
       {desc:'Ficcus easton outlet', fecha:'07/10', monto:14183},
@@ -2468,6 +2778,20 @@ const TX = {
     ]
   },
   digital:{
+    dic:[
+      {desc:'Apple.Com/Bill', fecha:'04/11', monto:19990},
+      {desc:'Dl*Google Youtube', fecha:'07/11', monto:11000},
+      {desc:'Apple.Com/Bill', fecha:'11/11', monto:12980},
+      {desc:'Dropbox*F3Dxrndqbg5M', fecha:'12/11', monto:15973},
+      {desc:'Apple.Com Bill', fecha:'17/11', monto:30000},
+      {desc:'Higgsfield Inc.', fecha:'22/11', monto:52118},
+      {desc:'Apple.Com/Bill', fecha:'22/11', monto:3290},
+      {desc:'Amazon Digi* 869Oc9Gf3', fecha:'23/11', monto:10676},
+      {desc:'Amazon Digi* 1Y9384Rn3', fecha:'24/11', monto:5954},
+      {desc:'Apple.Com/Bill', fecha:'30/11', monto:4480},
+      {desc:'Anthropic* Claude Sub', fecha:'30/11', monto:105073},
+      {desc:'Cloud T5Slql', fecha:'01/12', monto:13603},
+    ],
     nov:[
       {desc:'Dl*google youtube', fecha:'05/10', monto:11000},
       {desc:'Apple.com/bi', fecha:'08/10', monto:19990},
@@ -2616,6 +2940,9 @@ const TX = {
     ]
   },
   servicios:{
+    dic:[
+      {desc:'Coop Agua Potable', fecha:'01/12', monto:9150},
+    ],
     nov:[
       {desc:'Coop Agua Potable', fecha:'30/10', monto:8420},
           {desc:'Luz (Plaza Egaña)', fecha:'30/10', monto:306414},
@@ -2663,6 +2990,10 @@ const TX = {
     ],
   },
   telecom:{
+    dic:[
+      {desc:'GOOGLE *WhatsApp Busin', fecha:'25/11', monto:7999},
+      {desc:'Telefónica', fecha:'27/11', monto:89220},
+    ],
     nov:[
       {desc:'Telefónica', fecha:'05/10', monto:47759},
       {desc:'Telefónica', fecha:'19/10', monto:39675},
@@ -2700,6 +3031,11 @@ const TX = {
     ],
   },
   inet:{
+    dic:[
+      {desc:'Capital Net', fecha:'25/11', monto:14900},
+      {desc:'Dl*Netflix Cl', fecha:'26/11', monto:12990},
+      {desc:'Starlink', fecha:'30/11', monto:36999},
+    ],
     nov:[
       {desc:'Netflix', fecha:'26/10', monto:12990},
       {desc:'Starlink', fecha:'27/10', monto:36999},
@@ -2754,6 +3090,11 @@ const TX = {
     ],
   },
   snack:{
+    dic:[
+      {desc:'Merpago*Cafedonrafe', fecha:'05/11', monto:2550},
+      {desc:'Pasteleria Mozart Vitacur', fecha:'20/11', monto:28820},
+      {desc:'Merpago*Cafedonrafe', fecha:'24/11', monto:2550},
+    ],
     nov:[
       {desc:'Merpago*cafedonrafe', fecha:'07/10', monto:2550},
       {desc:'Starbucks', fecha:'15/10', monto:10980},
@@ -2865,6 +3206,21 @@ const TX = {
     ],
   },
   otros:{
+    dic:[
+      {desc:'Hbw Zurich', fecha:'04/11', monto:600},
+      {desc:'Saba Estacionamientos', fecha:'05/11', monto:1250},
+      {desc:'Saba Estacionamento', fecha:'06/11', monto:800},
+      {desc:'RedGloba*PELUQUERIA PA', fecha:'07/11', monto:4000},
+      {desc:'Saba Estacionamientos', fecha:'10/11', monto:1650},
+      {desc:'Saba Estacionamento', fecha:'11/11', monto:1200},
+      {desc:'Matias Vargas Miran', fecha:'11/11', monto:11080},
+      {desc:'RedGloba*PELUQUERIA PA', fecha:'17/11', monto:4500},
+      {desc:'Saba Estacionamento', fecha:'18/11', monto:1600},
+      {desc:'TUU*boulevardPlazaNun', fecha:'19/11', monto:1810},
+      {desc:'Saba Estacionamientos', fecha:'23/11', monto:1250},
+      {desc:'Saba Estacionamento', fecha:'02/12', monto:800},
+      {desc:'Transferencia a Ahorro', fecha:'02/12', monto:20000},
+    ],
     nov:[
       {desc:'Merpago*paganichile', fecha:'03/10', monto:600},
       {desc:'Merpago*barati', fecha:'07/10', monto:11300},
@@ -3016,8 +3372,9 @@ const MONTHS=[
   {k:'sep',  label:'Sep 2026', mm:'09'},
   {k:'oct',  label:'Oct 2026', mm:'10'},
   {k:'nov',  label:'Nov 2026', mm:'11'},
+  {k:'dic26',label:'Dic 2026', mm:'12'},
 ];
-const MONTH_FULL={dic:'Dic 2025',ene:'Ene 2026',feb:'Feb 2026',mar:'Mar 2026',abr:'Abr 2026',mayo:'May 2026',junio:'Jun 2026',julio:'Jul 2026',ago:'Ago 2026',sep:'Sep 2026',oct:'Oct 2026',nov:'Nov 2026'};
+const MONTH_FULL={dic:'Dic 2025',ene:'Ene 2026',feb:'Feb 2026',mar:'Mar 2026',abr:'Abr 2026',mayo:'May 2026',junio:'Jun 2026',julio:'Jul 2026',ago:'Ago 2026',sep:'Sep 2026',oct:'Oct 2026',nov:'Nov 2026',dic26:'Dic 2026'};
 const COLORS=['#6366f1','#06b6d4','#10b981','#f59e0b','#ef4444','#a78bfa','#38bdf8','#34d399','#fbbf24','#f87171','#818cf8','#67e8f9','#6ee7b7','#fcd34d','#fca5a5'];
 
 let landingMonth='junio', currentGroup='emp', detailMonth='junio', currentCat=null, mvMonth='ambos', abMonth='ambos';
@@ -3033,7 +3390,7 @@ function gCats(g,m){return CATS.filter(c=>c.grupo===g).map(c=>({...c,val:gv(c,m)
 function gTotal(g,m){return gCats(g,m).reduce((s,c)=>s+c.val,0);}
 function grand(m){return CATS.reduce((s,c)=>s+gv(c,m),0);}
 // Claves de facturación (internas, no cambian)
-const BILLING_KEYS=['ene','feb','mar','abr','mayo','junio','julio','agosto','sept','oct','nov'];
+const BILLING_KEYS=['ene','feb','mar','abr','mayo','junio','julio','agosto','sept','oct','nov','dic'];
 // Las fechas vienen como DD/MM, sin año: un cargo del 13/11/2025 y otro del
 // 13/11/2026 son indistinguibles. Para no mezclarlos, cada mes calendario solo
 // mira las cartolas que pueden contenerlo: la que cierra ese mes y la anterior.
