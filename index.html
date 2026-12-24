@@ -262,6 +262,15 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .tx-row .tx-desc{display:flex;align-items:center;gap:10px}
 .tx-row .bd-ex{margin-left:2px}
 .mv-cnt{padding:10px 4px 0;font-size:.76rem;color:var(--muted)}
+
+.pend{display:flex;align-items:center;gap:12px;background:#2a2410;border:1px solid #4a3f17;
+  border-left:3px solid #fbbf24;border-radius:10px;padding:12px 16px;margin:0 0 16px;font-size:.82rem;line-height:1.5}
+.pend .pi2{font-size:1.2rem;flex:0 0 auto}
+.pend b{color:#fcd34d}
+.pend .pm{margin-left:auto;text-align:right;flex:0 0 auto}
+.pend .pm b{display:block;font-size:1.15rem}
+.pend .ps{color:var(--muted);font-size:.72rem}
+@media(max-width:700px){.pend{flex-wrap:wrap}.pend .pm{margin-left:0;text-align:left}}
 </style>
 </head>
 <body>
@@ -296,6 +305,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
     <div class="si"><div class="sl">💼 Empresa</div><div class="sv" id="s-emp" style="color:#818cf8">—</div></div>
     <div class="si"><div class="sl">👤 Personal</div><div class="sv" id="s-pers" style="color:#34d399">—</div></div>
   </div>
+  <div class="pend" id="pend-box" style="display:none"></div>
   <!-- balance bar -->
   <div class="balance-bar" id="balance-bar">
     <span class="bal-label">Gastos</span>
@@ -3374,6 +3384,9 @@ const MONTHS=[
   {k:'nov',  label:'Nov 2026', mm:'11'},
   {k:'dic26',label:'Dic 2026', mm:'12'},
 ];
+
+// Gastos del periodo en curso que el banco aun no factura (leido del sitio del banco)
+const PENDIENTE={monto:10205835, desde:'05/12/2026', corte:'23/12/2026', factura:'04/01/2027', mes:'dic26'};
 const MONTH_FULL={dic:'Dic 2025',ene:'Ene 2026',feb:'Feb 2026',mar:'Mar 2026',abr:'Abr 2026',mayo:'May 2026',junio:'Jun 2026',julio:'Jul 2026',ago:'Ago 2026',sep:'Sep 2026',oct:'Oct 2026',nov:'Nov 2026',dic26:'Dic 2026'};
 const COLORS=['#6366f1','#06b6d4','#10b981','#f59e0b','#ef4444','#a78bfa','#38bdf8','#34d399','#fbbf24','#f87171','#818cf8','#67e8f9','#6ee7b7','#fcd34d','#fca5a5'];
 
@@ -3424,6 +3437,10 @@ function renderLanding(){
   const gastos=grand(m), abonado=totalAbonos(m), balance=abonado-gastos;
   document.getElementById('s-total').textContent=fm(gastos);
   document.getElementById('s-abon').textContent=fm(abonado);
+  {const pb=document.getElementById('pend-box');
+   if(pb){ const ver = (m===PENDIENTE.mes||m==='ambos');
+     pb.style.display = ver?'flex':'none';
+     if(ver) pb.innerHTML='<span class="pi2">⏳</span><span>Esto no incluye lo que a\u00fan no se factura. Entre el <b>'+PENDIENTE.desde+'</b> y el <b>'+PENDIENTE.corte+'</b> el banco registra gasto adicional que recién aparecerá en la cartola del <b>'+PENDIENTE.factura+'</b>.</span><span class="pm"><b>'+fl(PENDIENTE.monto)+'</b><span class="ps">pendiente de facturar</span></span>';}}
   ['casa','emp','pers'].forEach(g=>{
     const t=gTotal(g,m);
     document.getElementById('gc-'+g).textContent=fm(t);
@@ -3435,7 +3452,7 @@ function renderLanding(){
   const abn=getAbonos(m);
   document.getElementById('ab-card-total').textContent=fm(abonado);
   document.getElementById('ab-card-n').textContent=abn.length+' pagos';
-  const PERIODS={dic:'Diciembre 2025',ene:'Enero 2026',feb:'Febrero 2026',mar:'Marzo 2026',abr:'Abril 2026',mayo:'Mayo 2026',junio:'Junio 2026',julio:'Julio 2026 (parcial)',ambos:'Dic 2025–Jul 2026'};
+  const PERIODS={dic:'Diciembre 2025',ene:'Enero 2026',feb:'Febrero 2026',mar:'Marzo 2026',abr:'Abril 2026',mayo:'Mayo 2026',junio:'Junio 2026',julio:'Julio 2026',ago:'Agosto 2026',sep:'Septiembre 2026',oct:'Octubre 2026',nov:'Noviembre 2026',dic26:'Diciembre 2026',ambos:'Dic 2025–Dic 2026'};
   document.getElementById('ab-card-sub').textContent=PERIODS[m]||m;
   // balance bar
   const maxV=Math.max(gastos,abonado)||1;
@@ -3470,7 +3487,7 @@ function renderDetail(){
   const cats=gCats(currentGroup,m).filter(c=>c.val>0).sort((a,b)=>b.val-a.val);
   const total=cats.reduce((s,c)=>s+c.val,0);const gt=grand(m);
   document.getElementById('d-tot').textContent=fm(total);
-  document.getElementById('d-tot-s').textContent=m==='ambos'?'Todos los meses':(MONTH_FULL[m]+' 2026');
+  document.getElementById('d-tot-s').textContent=m==='ambos'?'Todos los meses':(MONTH_FULL[m]||m);
   document.getElementById('d-top').textContent=cats[0]?cats[0].icon+' '+cats[0].label:'—';
   document.getElementById('d-top-a').textContent=cats[0]?fl(cats[0].val):'—';
   document.getElementById('d-nc').textContent=cats.length;
